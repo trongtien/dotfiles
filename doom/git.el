@@ -59,7 +59,7 @@
 
 ;; ─── Keymap: SPC g ... ───────────────────────────────────────────
 (map! :leader
-      (:prefix ("g" . "git")
+      (:prefix-map ("g" . "git")
        :desc "Blame dòng hiện tại"     "k"   #'my/git-blame-line
        :desc "Preview hunk"            "h"   #'diff-hl-show-hunk
        :desc "Log tất cả branch"       "a"   #'magit-log-all
