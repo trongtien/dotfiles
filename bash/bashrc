@@ -1,0 +1,44 @@
+# Config session active
+alias ts='tmux-sessionizer'
+export PATH="$HOME/Developer/dotfiles/scripts:$PATH"
+ts() {
+    "$HOME/Developer/dotfiles/scripts/tmux-sessionizer" "$@"
+}
+
+
+# Config Productivity aliases
+alias fd='fdfind'
+alias bat='batcat'
+
+alias ll='ls -lah'
+alias la='ls -A'
+alias l='ls -CF'
+
+alias gs='git status'
+alias gl='git log --oneline --graph --decorate'
+alias gc='git commit'
+alias gp='git push'
+
+alias vim='nvim'
+alias vi='nvim'
+
+# Navigation
+alias ..='cd ..'
+alias ...='cd ../..'
+alias zed='"$HOME/.local/bin/zed"'
+
+alias emacs='emacsclient -c -n -a ""'
+alias emacs-sync="~/.config/emacs/bin/doom sync"
+alias emacs-reset="emacsclient -e '(kill-emacs)'; command emacs --daemon"
+
+# Reload shell
+alias reload='source ~/.bashrc'
+
+# bun
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"
+export PATH=$PATH:/usr/local/go/bin:$HOME/go/bin
+export PATH=$PATH:$HOME/.dotnet/tools
+
+. "$HOME/.local/bin/env"
+. "$HOME/.cargo/env"

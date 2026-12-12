@@ -1,0 +1,84 @@
+# ─── Identity ─────────────────────────────────────────────────────
+[user]
+    name = kelvin
+    email = phanletrongtien@gmail.com
+
+# ─── Core ─────────────────────────────────────────────────────────
+[core]
+    editor = zed --wait
+    pager = delta
+    whitespace = fix
+    safecrlf = input
+    autocrlf = input
+
+# ─── Init ─────────────────────────────────────────────────────────
+[init]
+    defaultBranch = main
+
+# ─── Pull / Push ──────────────────────────────────────────────────
+[pull]
+    rebase = true
+[push]
+    default = current
+    autoSetupRemote = true
+    followTags = true
+
+# ─── Rebase ───────────────────────────────────────────────────────
+[rebase]
+    autosquash = true
+    autoStash = true
+
+# ─── Branch ───────────────────────────────────────────────────────
+[branch]
+    sort = -committerdate
+
+# ─── Commit ───────────────────────────────────────────────────────
+[commit]
+    verbose = true
+    gpgsign = true
+
+# ─── GPG (dùng SSH key — không cần GPG key riêng) ─────────────────
+[gpg]
+    program = gpg
+
+# Nếu dùng SSH key (GitHub):
+# [gpg]
+#     format = ssh
+#     program = ssh-keygen
+# [user]
+#     signingkey = /home/you/.ssh/id_ed25519
+
+# ─── Fetch ────────────────────────────────────────────────────────
+[fetch]
+    prune = true
+
+# ─── Merge ────────────────────────────────────────────────────────
+[merge]
+    conflictstyle = zdiff3
+    log = 1
+
+# ─── Alias ────────────────────────────────────────────────────────
+[alias]
+    st = status -sb
+    co = checkout
+    br = branch
+    ci = commit
+    lg = log --oneline --graph --decorate --all
+    last = log -1 HEAD
+    unstage = reset HEAD --
+    amend = commit --amend --no-edit
+    wip = commit -m "wip"
+    undo = reset HEAD~1
+    small = commit --allow-empty-message -m "small fix"
+
+# ─── IncludeIf (email riêng cho công ty) ──────────────────────────
+# Nếu có project công ty ở ~/work/ và personal ở ~/personal/
+#[includeIf "gitdir:~/work/"]
+    #path = ~/.gitconfig-work
+
+# ─── LFS (nếu cần) ────────────────────────────────────────────────
+# [filter "lfs"]
+#     clean = git-lfs clean -- %f
+#     smudge = git-lfs smudge -- %f
+#     process = git-lfs filter-process
+#     required = true   

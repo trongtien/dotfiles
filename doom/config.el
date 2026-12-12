@@ -1,0 +1,46 @@
+(setq doom-theme 'doom-dracula)
+(setq display-line-numbers-type t)
+
+;; If you use `org' and don't want your org files in the default location below,
+;; change `org-directory'. It must be set before org loads!
+(setq org-directory "~/org/")
+
+;;; Load config file
+;;; Default path doom/
+;;;
+(load! "tree-file")
+(load! "search-file")
+(load! "git")
+(load! "remap")
+
+;;; Mở Emacs ở chế độ toàn màn hình (cả frame đầu và frame mới từ emacsclient)
+(add-to-list 'default-frame-alist '(fullscreen . maximized))
+
+;;; Focus ngay vào frame mới từ emacsclient, không hiện thông báo "Emacs is ready"
+;; GNOME chặn app tự lấy focus (hiện notification thay vì focus). Gửi
+;; _NET_ACTIVE_WINDOW với source=2 (như taskbar/pager) thì GNOME cho phép.
+(defun my/focus-new-frame (&optional frame)
+  (let ((frame (or frame (selected-frame))))
+    (when (eq (framep frame) 'x)
+      (raise-frame frame)
+      (x-send-client-message nil 0 frame "_NET_ACTIVE_WINDOW" 32 '(2 0 0))
+      (select-frame-set-input-focus frame))))
+(add-hook 'server-after-make-frame-hook #'my/focus-new-frame)
+
+;;; AUTOCOMPLETE (corfu + eglot)
+(after! corfu
+  (setq corfu-auto t                 ; tự bật popup khi gõ
+        corfu-auto-delay 0.1         ; độ trễ trước khi hiện gợi ý
+        corfu-auto-prefix 2          ; gõ 2 ký tự thì bắt đầu gợi ý
+        corfu-preview-current nil))  ; không chèn sẵn candidate khi di chuyển
+
+(after! eglot
+  (setq eglot-events-buffer-size 0)) ; tắt log event cho nhẹ
+
+;;; SQL: Doom không có module sql, tự gắn eglot với sqls
+(set-eglot-client! 'sql-mode '("sqls"))
+(add-hook 'sql-mode-local-vars-hook #'lsp! 'append)
+
+;;; SQL: Doom không có module sql, tự gắn eglot với sqls
+(set-eglot-client! 'sql-mode '("sqls"))
+(add-hook 'sql-mode-local-vars-hook #'lsp! 'append)
