@@ -1,0 +1,17 @@
+;; -*- no-byte-compile: t; -*-
+;;; lang/lua/packages.el
+
+(package! lua-mode :pin "2f6b8d7a6317e42c953c5119b0119ddb337e0a5f")
+
+(when (modulep! +moonscript)
+  (package! moonscript :pin "8c27a902b9319022126e14b5c328599fe46574ff")
+  (when (modulep! :checkers syntax -flymake)
+    (package! flycheck-moonscript
+      :recipe (:host github :repo "hlissner/emacs-flycheck-moonscript")
+      :pin "fcb99e5efcf31db05f236f02eaa575986a57172d")))
+
+(when (modulep! +fennel)
+  (package! fennel-mode :pin "2cf12616455d5b042cca8394f3ceb70b138e3043"))
+
+(when (modulep! :completion company)
+  (package! company-lua :pin "29f6819de4d691e5fd0b62893a9f4fbc1c6fcb52"))

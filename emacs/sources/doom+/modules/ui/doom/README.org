@@ -1,0 +1,106 @@
+# -*- doom-docs -*-
+#+title:    :ui doom
+#+subtitle: Make Doom fabulous again
+#+created:  February 20, 2017
+#+since:    2.0.0
+
+* Description :unfold:
+This module gives Doom its signature look: powered by the [[github:doomemacs/themes][doom-one]] theme
+(loosely inspired by [[https://github.com/atom/one-dark-syntax][Atom's One Dark theme]]) and [[pkg:solaire-mode]]. Includes:
+
+- A custom folded-region indicator for [[pkg:hideshow]].
+- File-visiting buffers are slightly brighter (thanks to [[pkg:solaire-mode]]).
+
+** Maintainers
+- [[github:hlissner]]
+
+[[doom-contrib-maintainer:][Become a maintainer?]]
+
+** Module flags
+/This module has no flags./
+
+** Packages
+- [[package:doom-themes]]
+- [[package:solaire-mode]]
+
+** Hacks
+/No hacks documented for this module./
+
+* Installation
+[[id:01cffea4-3329-45e2-a892-95a384ab2338][Enable this module in your ~doom!~ block.]]
+
+/This module has no external requirements./
+
+* TODO Usage
+#+begin_quote wip
+This module has no usage documentation yet. [[doom-contrib-module:][Write some?]]
+#+end_quote
+
+* TODO Configuration
+#+begin_quote wip
+/This module's configuration documentation is incomplete./ [[doom-contrib-module:][Complete it?]]
+#+end_quote
+
+** Changing theme
+Although this module uses the =doom-one= theme by default, [[pkg:doom-themes]] offers a
+number of alternatives:
+
+- *doom-one:* doom-themes' flagship theme, inspired by [[https://atom.io/][Atom's]] One Dark themes
+- *doom-vibrant:* a more vibrant version of doom-one
+- *doom-molokai:* based on Textmate's monokai
+- *doom-nova:* adapted from [[https://github.com/trevordmiller/nova-colors][Nova]]
+- *doom-one-light:* light version of doom-one
+- *doom-peacock:* based on Peacock from [[https://daylerees.github.io/][daylerees' themes]]
+- *doom-tomorrow-night:* by [[https://github.com/ChrisKempson/Tomorrow-Theme][Chris Kempson]]
+- And /many/ more...
+
+This can be changed by changing [[var:doom-theme]], e.g.
+#+begin_src emacs-lisp
+;; in $DOOMDIR/config.el
+(setq doom-theme 'doom-molokai)
+#+end_src
+
+** Changing fonts
+Doom's core exposes four relevant variables:
+
+- [[var:doom-font]] :: the default font to use in Doom Emacs.
+- [[var:doom-big-font]] :: the font to use when [[minor:doom-big-font-mode]] is enabled.
+- [[var:doom-variable-pitch-font]] :: the font to use when [[minor:variable-pitch-mode]]
+  is active (or where [[face:variable-pitch]] is used).
+- [[var:doom-symbol-font]] :: the font used to display unicode symbols. This is
+  ignored if [[module::ui unicode]] is enabled.
+
+#+begin_src emacs-lisp
+(setq doom-font (font-spec :family "Fira Mono" :size 12)
+      doom-variable-pitch-font (font-spec :family "Fira Sans")
+      doom-symbol-font (font-spec :family "JuliaMono")
+      doom-big-font (font-spec :family "Fira Mono" :size 19))
+#+end_src
+
+* Troubleshooting
+[[doom-report:][Report an issue?]]
+
+** Strange font symbols
+If you're seeing strange unicode symbols, this is likely because you don't have
+nerd-icons's font icon installed. It can be installed by executing
+[[M-x:nerd-icons-install-fonts]].
+
+** Ugly background colors in tty Emacs for daemon users
+[[pkg:solaire-mode]] is an aesthetic plugin that makes non-file-visiting buffers darker
+than the rest of the Emacs' frame (to visually differentiate temporary windows
+or sidebars from editing windows). This looks great in GUI Emacs, but can look
+questionable in the terminal.
+
+It disables itself if you start tty Emacs with [[sh:emacs -nw]], but if you create a
+tty frame from a daemon (which solaire-mode cannot anticipate), you'll get an
+ugly background instead.
+
+If you only use Emacs in the terminal, your best bet is to disable the
+solaire-mode package:
+#+begin_src emacs-lisp
+;; in $DOOMDIR/packages.el
+(package! solaire-mode :disable t)
+#+end_src
+
+* Frequently asked questions
+/This module has no FAQs yet./ [[doom-contrib-faq:][Ask one?]]

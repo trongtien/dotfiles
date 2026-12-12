@@ -1,0 +1,101 @@
+# -*- doom-docs -*-
+#+title:    :lang lua
+#+subtitle: One-based indices? one-based indices
+#+created:  Jun 03, 2020
+#+since:    21.12.0
+
+* Description :unfold:
+This module adds Lua support to Doom Emacs.
+
+- REPL
+- Love2D specific functions
+- Moonscript support
+- Fennel support
+
+** Maintainers
+- [[github:hlissner]]
+
+[[doom-contrib-maintainer:][Become a maintainer?]]
+
+** Module flags
+- +fennel ::
+  Enable support for the Fennel language.
+- +lsp ::
+  Enable LSP support for [[major:lua-mode]]. Requires [[module::tools lsp]] and a langserver
+  (supports EmmyLua, lua-language-server, and lua-lsp).
+- +tree-sitter ::
+  Leverages tree-sitter for better syntax highlighting and structural text
+  editing. Requires Emacs 30.1+ and [[module::tools tree-sitter]]. Only
+  supports Lua at the moment.
+- +moonscript ::
+  Enable support for the Moonscript language.
+
+** Packages
+- [[package:company-lua]] if [[module::completion company]]
+- [[package:fennel-mode]] if [[module:+fennel]]
+- [[package:lua-mode]]
+- if [[module:+moonscript]]
+  - [[package:flycheck-moonscript]] if [[module::checkers syntax]]
+  - [[package:moonscript-mode]]
+
+** Hacks
+/No hacks documented for this module./
+
+* Installation
+[[id:01cffea4-3329-45e2-a892-95a384ab2338][Enable this module in your ~doom!~ block.]]
+
+This module requires Lua 5.1+ for most of its capabilities and, optionally, the
+fennel and moonscript transpilers. An LSP server is also required for LSP
+support.
+
+** Language Server Protocol servers
+LSP server support depends on which flavor of the [[module::tools lsp]] module you have
+installed ([[pkg:eglot]] or [[pkg:lsp-mode]]).
+
+*** LSP-mode
+Three servers are supported, ordered from highest to lowest priority:
+- [[https://github.com/EmmyLua/EmmyLua-LanguageServer][EmmyLua-LanguageServer]] :: Must be in
+  =$EMACSDIR/.local/etc/lsp/EmmyLua-LS-all.jar=. See
+  [[var:lsp-clients-emmy-lua-jar-path]] variable to change this.
+- [[https://github.com/sumneko/lua-language-server][Sumneko language server]] (lua-language-server) :: Must be in
+  =$EMACSDIR/.local/etc/lsp/lua-language-server/=. See
+  [[var:lsp-clients-lua-language-server-bin]] variable to change this.
+- [[https://github.com/Alloyed/lua-lsp][lua-lsp]] :: Must be available in =~/.luarocks/bin/lua-lsp=. See
+  [[var:lsp-clients-lua-lsp-server-install-dir]] variable to change this.
+
+[[https://emacs-lsp.github.io/lsp-mode/page/lsp-emmy-lua/][LSP-mode documentation]] has more information about setting up the server and the
+configuration variables correctly.
+
+*** Eglot
+Eglot currently only supports one of the above servers out of the box:
++ [[https://github.com/sumneko/lua-language-server][Sumneko language server]] (lua-language-server) :: Must be in
+  =$EMACSDIR/.local/etc/lsp/lua-language-server/=. See [[var:+lua-lsp-dir]] variable
+  to change this.
+
+** Formatter
+
+Formatting is handled using the [[module::editor format]] module via [[https://github.com/JohnnyMorganz/StyLua#installation][Stylua]].
+
+* TODO Usage
+#+begin_quote wip
+This module has no usage documentation yet. [[doom-contrib-module:][Write some?]]
+#+end_quote
+
+* TODO Configuration
+#+begin_quote wip
+/This module's configuration documentation is incomplete./ [[doom-contrib-module:][Complete it?]]
+#+end_quote
+
+- lua-lsp-dir :: This must be set when using [[module:+lsp]] and using [[https://github.com/sumneko/lua-language-server][lua-language-server]].
+  This controls where the repository has been cloned and built to finish the
+  configuration of the server.
+
+* Troubleshooting
+[[doom-report:][Report an issue?]]
+
+** Install lua-language-server
+A [[https://github.com/sumneko/lua-language-server/issues/60][catch-all issue]] has been created to gather help for installing
+lua-language-server on non-VSCode platforms.
+
+* Frequently asked questions
+/This module has no FAQs yet./ [[doom-contrib-faq:][Ask one?]]

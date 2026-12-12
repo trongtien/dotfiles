@@ -1,0 +1,63 @@
+# -*- doom-docs -*-
+#+title:    :lang sh
+#+subtitle: She sells {ba,z,fi}sh shells on the C xor
+#+created:  September 28, 2015
+#+since:    0.7
+
+* Description :unfold:
+This module adds support for shell scripting languages (including Powershell and
+Fish script) to Doom Emacs.
+
+- Code completion ([[pkg:company-shell]])
+- Syntax Checking ([[pkg:flycheck]])
+
+** Maintainers
+- [[github:hlissner]]
+
+[[doom-contrib-maintainer:][Become a maintainer?]]
+
+** Module flags
+- +fish ::
+  Add syntax highlighting for fish script files.
+- +lsp ::
+  Enable LSP support for [[major:sh-mode]]. Requires [[module::tools lsp]] and a langserver (supports
+  bash-language-server).
+- +powershell ::
+  Add syntax highlighting for Powershell script files (=.ps1= and =.psm1=).
+
+** Packages
+- [[package:company-shell]] if [[module::completion company]]
+- [[package:fish-mode]] if [[module:+fish]]
+- [[package:powershell-mode]] if [[module:+powershell]]
+
+** Hacks
+- Interpolated variables are fontified.
+
+* Installation
+[[id:01cffea4-3329-45e2-a892-95a384ab2338][Enable this module in your ~doom!~ block.]]
+
+This module has several optional dependencies:
+
+- [[https://github.com/koalaman/shellcheck][shellcheck]]: Enables advanced shell script linting.
+- [[https://github.com/mads-hartmann/bash-language-server][bash-language-server]]: Enables LSP support (with [[module:+lsp]] flag).
+- With the [[module::tools debugger]] module
+  - [[http://bashdb.sourceforge.net/][bashdb]]: Enables debugging for bash scripts
+  - [[https://github.com/rocky/zshdb][zshdb]]: Enables debugging for zsh scripts
+- With the [[module::editor format]] module
+  - [[https://github.com/patrickvane/shfmt][shfmt]]: Enables formatting for {posix,ba,mk}sh scripts
+
+* TODO Usage
+#+begin_quote wip
+This module has no usage documentation yet. [[doom-contrib-module:][Write some?]]
+#+end_quote
+
+* TODO Configuration
+#+begin_quote wip
+This module has no configuration documentation yet. [[doom-contrib-module:][Write some?]]
+#+end_quote
+
+* Troubleshooting
+/There are no known problems with this module./ [[doom-report:][Report one?]]
+
+* Frequently asked questions
+/This module has no FAQs yet./ [[doom-contrib-faq:][Ask one?]]

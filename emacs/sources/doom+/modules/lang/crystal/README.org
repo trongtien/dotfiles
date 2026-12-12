@@ -1,0 +1,63 @@
+# -*- doom-docs -*-
+#+title:    :lang crystal
+#+subtitle: Ruby at the speed of C
+#+created:  January 16, 2017
+#+since:    1.3
+
+* Description :unfold:
+This modules adds [[https://crystal-lang.org/][crystal]] support.
+
+- Syntax-checking ([[pkg:flycheck]])
+- REPL ([[pkg:inf-crystal]])
+
+** Maintainers
+This module has no dedicated maintainers.
+
+** Module flags
+/This module has no flags./
+
+** Packages
+- [[package:crystal-mode]]
+- [[package:inf-crystal]]
+- if [[module::checkers syntax]]
+  - [[package:flycheck-ameba]]
+  - [[package:flycheck-crystal]]
+
+** Hacks
+/No hacks documented for this module./
+
+* Installation
+[[id:01cffea4-3329-45e2-a892-95a384ab2338][Enable this module in your ~doom!~ block.]]
+
+This module requires:
+- [[https://crystal-lang.org/install/][The crystal compiler]]
+- [[https://github.com/crystal-community/icr][ICR]], for the REPL
+
+** Crystal
+- MacOS: [[sh:brew install crystal]]
+- Arch Linux: [[sh:pacman -S crystal shards]]
+
+** ICR (REPL)
+[[https://github.com/crystal-community/icr#installation][Installation instructions]].
+
+* TODO Usage
+#+begin_quote wip
+This module has no usage documentation yet. [[doom-contrib-module:][Write some?]]
+#+end_quote
+
+** formatter
+By enabling [[module::editor format]], [[pkg:apheleia]] will be
+used to format the current buffer.
+
+Enable [[module::editor format +onsave]] to format the buffer on save.
+
+* TODO Configuration
+#+begin_quote wip
+This module has no configuration documentation yet. [[doom-contrib-module:][Write some?]]
+#+end_quote
+
+* Troubleshooting
+/There are no known problems with this module./ [[doom-report:][Report one?]]
+
+* Frequently asked questions
+/This module has no FAQs yet./ [[doom-contrib-faq:][Ask one?]]

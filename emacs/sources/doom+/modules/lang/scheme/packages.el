@@ -1,0 +1,27 @@
+;; -*- no-byte-compile: t; -*-
+;;; lang/scheme/packages.el
+
+(when (package! geiser :pin "0365a23e2fd090188aad02540b862db372085911")
+  (package! macrostep-geiser :pin "f6a2d5bb96ade4f23df557649af87ebd0cc45125")
+  (when (modulep! +chez)
+    (package! geiser-chez :pin "395201236b5a09bca0c1a9ceefec236ee92c692e"))
+  (when (modulep! +chibi)
+    (package! geiser-chibi :pin "52bf07aee6fa2d6e9864c5a4a1f72f15e830d55c"))
+  (when (modulep! +chicken)
+    (package! geiser-chicken :pin "b019678711ef29a06a049ec7f80598c24cc74a51"))
+  (when (modulep! +gambit)
+    (package! geiser-gambit :pin "51a5465fe8ff76babb6453bbcc80e494b4b02c35"))
+  (when (modulep! +gauche)
+    (package! geiser-gauche :pin "b8197c6288020371d2a27ca734940564876d5d98"))
+  (when (modulep! +guile)
+    (package! geiser-guile :pin "fd732bfb4c7c7881ab50bf58c15c9348bd1840db")
+    (when (modulep! :checkers syntax -flymake)
+      (package! flycheck-guile
+        :recipe (:host github :repo "flatwhatson/flycheck-guile")
+        :pin "dd7bbdc48fd21cf8d270c913c56cd580f8ec3d03")))
+  (when (modulep! +kawa)
+    (package! geiser-kawa :pin "5896b19642923f74f718eb68d447560b2d26d797"))
+  (when (modulep! +mit)
+    (package! geiser-mit :pin "70c48f9308d3db3ed1946eca5d460176d2efe120"))
+  (when (modulep! +racket)
+    (package! geiser-racket :pin "1d52c67a1bd70b879e62e7320ccf164ff6365ce0")))
