@@ -20,6 +20,24 @@
   (setq git-commit-summary-max-length 72      ; dòng tiêu đề tối đa 72 ký tự
         git-commit-style-convention-checks '(non-empty-second-line overlong-summary-line)))
 
+;; Đóng khung commit message giống hệt Vim:
+;;   :wq / :x / ZZ        → commit (giống C-c C-c)
+;;   :w rồi :q            → commit (đã lưu thì :q là xong)
+;;   :q khi chưa lưu      → báo lỗi, không làm mất message
+;;   :q! / ZQ             → huỷ commit (giống C-c C-k)
+(evil-define-command my/with-editor-quit (&optional force)
+  "`:q' trong khung commit: đã lưu thì commit, chưa lưu thì báo, `:q!' thì huỷ."
+  :repeat nil
+  (interactive "<!>")
+  (cond (force (with-editor-cancel nil))
+        ((buffer-modified-p)
+         (user-error "Message chưa lưu: dùng :wq để commit, :q! để huỷ"))
+        (t (with-editor-finish nil))))
+;; with-editor mặc định gán :q = huỷ commit; :wq / :x / ZZ vốn đã là commit.
+(map! :after with-editor
+      :map with-editor-mode-map
+      [remap evil-quit] #'my/with-editor-quit)
+
 ;; ─── Gutter (diff-hl) ────────────────────────────────────────────
 (after! diff-hl
   (setq diff-hl-show-staged-changes nil))     ; gutter chỉ hiện thay đổi chưa stage
