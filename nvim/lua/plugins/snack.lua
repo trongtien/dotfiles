@@ -12,13 +12,63 @@ Snacks.setup({
     },
     picker = {
         enabled = true,
+        -- giống vertico: dải ngang dưới đáy, ô nhập ở trên, 17 dòng kết quả, preview trong cửa sổ chính
+        layout = { preset = "vertico" },
+        win = {
+            input = {
+                keys = {
+                    -- consult :preview-key "C-SPC"
+                    ["<C-Space>"] = { "toggle_preview", mode = { "i", "n" } },
+                },
+            },
+        },
         sources = {
             files = { hidden = true },
-            grep = { hidden = true }
+            grep = { hidden = true },
+            buffers = { layout = { preset = "vertico_preview" } }, -- consult-buffer preview luôn
+            select = { layout = { preset = "vertico" } },
+            -- giống treemacs: rộng 32, có git status, tự theo file, tự refresh
+            explorer = {
+                hidden = true,
+                layout = { layout = { width = 32, min_width = 32 } },
+                win = { list = { keys = { ["A"] = "explorer_add_dir", ["R"] = "explorer_update" } } },
+                actions = {
+                    explorer_add_dir = function(picker)
+                        Snacks.input({ prompt = "Thư mục mới" }, function(name)
+                            if not name or vim.trim(name) == "" then
+                                return
+                            end
+                            local path = vim.fs.normalize(picker:dir() .. "/" .. name)
+                            vim.fn.mkdir(path, "p")
+                            require("snacks.explorer.tree"):open(path)
+                            require("snacks.explorer.actions").update(picker, { target = path, refresh = true })
+                        end)
+                    end,
+                },
+            },
         },
-        layouts = {
-            default = { layout = { width = 0.9, height = 0.9 } },
-        }
+        layouts = (function()
+            local layout = {
+                box = "vertical",
+                backdrop = false,
+                position = "bottom",
+                width = 0,
+                height = 19, -- 1 viền + 1 ô nhập + 17 dòng (vertico-count 17)
+                border = "top",
+                title = " {title} {live} {flags}",
+                title_pos = "left",
+                { win = "input", height = 1, border = "none" },
+                {
+                    box = "horizontal",
+                    { win = "list", border = "none" },
+                    { win = "preview", title = "{preview}", width = 0.6, border = "left" },
+                },
+            }
+            return {
+                vertico = { preview = "main", hidden = { "preview" }, layout = layout },
+                vertico_preview = { preview = "main", layout = layout },
+            }
+        end)()
     },
     notifier = { enabled = true },
     statuscolumn = { enabled = true },
@@ -116,6 +166,27 @@ MapUtils.remap_plugin({
 MapUtils.remap_plugin({
     { "sf", Snacks.picker.files, desc = "Find files" },
     { "sr", Snacks.picker.grep,  desc = "Live grep" },
+    { "sw", Snacks.picker.grep_word, desc = "Grep word at point" },
+    { "<leader><leader>", Snacks.picker.commands, desc = "M-x" },
+    {
+        "<leader>e",
+        function()
+            local explorer = Snacks.picker.get({ source = "explorer" })[1]
+            if explorer then
+                explorer:close()
+            else
+                Snacks.explorer()
+            end
+        end,
+        desc = "File tree (toggle)",
+    },
+    {
+        "<leader>E",
+        function()
+            Snacks.explorer.reveal()
+        end,
+        desc = "File tree (find file)",
+    },
     {
         "sb",
         function()

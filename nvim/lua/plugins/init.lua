@@ -4,7 +4,7 @@ end
 
 vim.pack.add({
 	-- UI
-	{ src = gh("craftzdog/solarized-osaka.nvim") },
+	{ src = gh("Mofiqul/dracula.nvim") },
 	{ src = gh("folke/snacks.nvim") },
 	{ src = gh("folke/trouble.nvim") },
 	{ src = gh("nvim-lualine/lualine.nvim") },
@@ -23,6 +23,13 @@ vim.pack.add({
 	{ src = gh("linrongbin16/gitlinker.nvim") },
 	{ src = gh("brenoprata10/nvim-highlight-colors") },
 	{ src = gh("christoomey/vim-tmux-navigator") },
+	{ src = gh("rafamadriz/friendly-snippets") },
+	{ src = gh("NMAC427/guess-indent.nvim") },
+
+	-- Git
+	{ src = gh("nvim-lua/plenary.nvim") },
+	{ src = gh("NeogitOrg/neogit") },
+	{ src = gh("akinsho/git-conflict.nvim") },
 
 	-- java
 	{ src = gh("mfussenegger/nvim-jdtls") },
@@ -36,12 +43,12 @@ vim.pack.add({
 	{ src = gh("stevearc/oil.nvim") }
 })
 
+require("plugins.theme")
 require("plugins.ui")
 require("plugins.treesitter")
+require("plugins.completion")
 require("plugins.lsp")
 require("plugins.oil")
-require("plugins.lualine")
-require("plugins.theme")
 require("plugins.snack")
-require("plugins.tmux")
-require("plugins.snack")
+require("plugins.git")
+require("plugins.editor")

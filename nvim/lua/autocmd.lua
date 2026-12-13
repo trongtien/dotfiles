@@ -52,3 +52,16 @@ vim.filetype.add({
 	},
 })
 
+
+-- Quickfix: Enter nhảy tới kết quả rồi đóng cửa sổ quickfix (my/qf-visit)
+vim.api.nvim_create_autocmd("FileType", {
+	group = augroup,
+	pattern = "qf",
+	callback = function(args)
+		vim.keymap.set("n", "<CR>", function()
+			local loclist = vim.fn.getwininfo(vim.api.nvim_get_current_win())[1].loclist == 1
+			vim.cmd((loclist and "ll " or "cc ") .. vim.fn.line("."))
+			vim.cmd(loclist and "lclose" or "cclose")
+		end, { buffer = args.buf })
+	end,
+})

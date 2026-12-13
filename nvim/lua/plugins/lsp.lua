@@ -1,36 +1,12 @@
-local blink = require("blink.cmp")
-blink.setup({
-  preset = "super-tab",
-  ["<CR>"] = { "select_and_accept", "fallback" },
-  appearance = { nerd_font_variant = "mono" },
-  sources = {
-    default = { "lsp", "path", "snippets", "buffer" },
-  },
-  completion = {
-    documentation = { auto_show = true },
-  },
-  fuzzy = { implementation = "prefer_rust_with_warning" },
-})
-
-
-local capabilities = {
-	workspace = {
-		fileOperations = {
-			didRename = true,
-			willRename = true,
+vim.lsp.config("*", {
+	capabilities = {
+		workspace = {
+			fileOperations = {
+				didRename = true,
+				willRename = true,
+			},
 		},
 	},
-}
-
-vim.lsp.config("*", {
-  capabilities = {
-    workspace = {
-      fileOperations = {
-        didRename = true,
-        willRename = true,
-      },
-    },
-  },
 })
 
 vim.lsp.enable({
@@ -42,8 +18,21 @@ vim.lsp.enable({
 	"tailwindcss",
 	"glsl_analyzer",
 	"rust_analyzer",
+	-- theo init.el của Doom
+	"clangd",
+	"csharp_ls",
+	"gopls",
+	"pyright",
+	"bashls",
+	"sqls",
 })
 
+-- giống flycheck: gạch chân + sign, message chỉ hiện ở dòng đang đứng
+vim.diagnostic.config({
+	severity_sort = true,
+	virtual_text = { current_line = true },
+	float = { border = "rounded" },
+})
 
 require("mason").setup()
 require("mason-tool-installer").setup({
@@ -63,9 +52,13 @@ require("mason-tool-installer").setup({
 		"vtsls",
 		"copilot-language-server",
 		"rust-analyzer",
+		"jdtls",
+		"csharp-language-server",
+		"gopls",
+		"pyright",
+		"bash-language-server",
+		"sqls",
 	},
 	auto_update = false,
 	run_on_start = true,
 })
-
-

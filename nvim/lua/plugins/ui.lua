@@ -8,7 +8,9 @@ require("tiny-cmdline").setup({
 
 require("lualine").setup({
 	options = {
-		theme = "auto",
+		theme = require("plugins.theme").lualine,
+		section_separators = "",
+		component_separators = "",
 		globalstatus = true,
 		disabled_filetypes = { statusline = { "dashboard", "alpha", "ministarter", "snacks_dashboard" } },
 		refresh = {

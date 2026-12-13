@@ -1,4 +1,5 @@
 (setq doom-theme 'doom-dracula)
+(setq doom-font (font-spec :family "JetBrainsMono Nerd Font Mono" :size 13.0))
 (setq display-line-numbers-type t)
 
 ;; If you use `org' and don't want your org files in the default location below,

@@ -6,8 +6,6 @@ vim.g.mapleader = " "
 vim.cmd("set number")
 -- vim.cmd("set relativenumber")
 vim.cmd("set cursorline")
-vim.api.nvim_set_hl(0, "LineNrAbove", { fg = "white" })
-vim.api.nvim_set_hl(0, "LineNrBelow", { fg = "#ead84e" })
 vim.api.nvim_set_option("clipboard", "unnamed")
 vim.opt.hlsearch = true
 vim.opt.incsearch = true
@@ -39,3 +37,10 @@ vim.notify = function(msg, ...)
     end
     return notify_original(msg, ...)
 end
+-- undo: lưu lịch sử undo qua các lần mở file
+vim.opt.undofile = true
+-- fold bằng treesitter, mở file không gập sẵn
+vim.opt.foldmethod = "expr"
+vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+vim.opt.foldtext = ""
+vim.opt.foldlevelstart = 99
