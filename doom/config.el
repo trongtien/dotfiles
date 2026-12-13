@@ -57,3 +57,12 @@
              (overlay-buffer refactor--suggestion-overlay))
     (delete-overlay refactor--suggestion-overlay)))
 (advice-add 'refactor :before #'my/refactor-drop-stale-suggestion)
+
+;; Message lỗi/cảnh báo hiện ở cuối mọi dòng có lỗi (giống virtual_text bên nvim)
+(use-package! flyover
+  :hook (flycheck-mode . flyover-mode)
+  :config
+  (setq flyover-checkers '(flycheck)
+        flyover-levels '(error warning info)
+        flyover-show-at-eol t
+        flyover-show-virtual-line nil))

@@ -27,10 +27,10 @@ vim.lsp.enable({
 	"sqls",
 })
 
--- giống flycheck: gạch chân + sign, message chỉ hiện ở dòng đang đứng
+-- message lỗi hiện ở cuối mọi dòng có lỗi (giống flyover bên Emacs)
 vim.diagnostic.config({
 	severity_sort = true,
-	virtual_text = { current_line = true },
+	virtual_text = { spacing = 2, prefix = "●" },
 	float = { border = "rounded" },
 })
 

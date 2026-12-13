@@ -51,3 +51,8 @@
 ;; (unpin! pinned-package another-pinned-package)
 ;; ...Or *all* packages (NOT RECOMMENDED; will likely break things)
 ;; (unpin! t)
+
+;; Hiện message lỗi ở cuối mọi dòng có lỗi (giống virtual_text bên nvim)
+(package! flyover)
+;; Tắt popup lỗi tại con trỏ vì message đã hiện ngay trên dòng
+(package! flycheck-popup-tip :disable t)
