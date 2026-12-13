@@ -1,7 +1,7 @@
 (map! :leader
       "w w" #'save-buffer
       "f" #'format
-      "q" #'kill-this-buffer
+      "q" #'quit-window
 )
 
 
@@ -14,15 +14,15 @@
 )
 
 
-;;; REPLACE: mở sẵn :s trong ex, chỉ cần gõ chuỗi mới rồi Enter
-;; Normal: lấy từ dưới con trỏ, phạm vi cả buffer  -> :%s/\<từ\>/|/g(c)
-;; Visual: phạm vi là vùng chọn, tự gõ pattern     -> :'<,'>s/|//g(c)
+;;;
+;;;
+;;; Custom function replace text all and next text
+;;; Config replace text in file
 (defun my/ex-substitute--quote (str)
   "Escape STR cho regex kiểu vim (Doom bật `evil-ex-search-vim-style-regexp')."
-  (replace-regexp-in-string "[][\\\\/.*^$~]" "\\\\\\&" str))
+  (replace-regexp-i
 
 (defun my/ex-substitute (flags)
-  "Mở ex prompt `:s' với FLAGS, đặt sẵn con trỏ vào chỗ cần gõ."
   (let* ((visual (evil-visual-state-p))
          (word   (unless visual (thing-at-point 'symbol t)))
          (pat    (if word (concat "\\<" (my/ex-substitute--quote word) "\\>") ""))
@@ -31,8 +31,15 @@
         (:append (lambda () (backward-char back)))
       (evil-ex (concat (if visual "'<,'>" "%") "s/" pat "//" flags)))))
 
-(defun my/replace-all ()     "Thay tất cả (:s///g)."        (interactive) (my/ex-substitute "g"))
-(defun my/replace-confirm () "Thay, hỏi từng chỗ (:s///gc)." (interactive) (my/ex-substitute "gc"))
+(defun my/replace-all ()     "Replace all' (:s///g)."        (interactive) (my/ex-substitute "g"))
+
+;;; Action active replace
+;;; key y accept text replace
+;;; key n next text
+;;; key a all text and stop
+;;; key l replace text current and stop
+;;; key q / ENC stop
+(defun my/replace-confirm () "Replace confirm(:s///gc)." (interactive) (my/ex-substitute "gc"))
 
 (map! :desc "Replace all"     :nv "r a" #'my/replace-all
       :desc "Replace confirm" :nv "r c" #'my/replace-confirm)
