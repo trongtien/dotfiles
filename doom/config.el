@@ -45,3 +45,14 @@
 ;;; SQL: Doom không có module sql, tự gắn eglot với sqls
 (set-eglot-client! 'sql-mode '("sqls"))
 (add-hook 'sql-mode-local-vars-hook #'lsp! 'append)
+
+;;; FIX: SPC c a -> "Edits on `x' require version N, have N+1"
+;; `refactor' (eglot code actions) reuses actions cached by the eldoc hint
+;; (`refactor-suggestion') when the bounds match, even if the buffer changed
+;; since. Those carry a stale document version, so applying them fails.
+;; Drop the cached suggestion so code actions are always requested fresh.
+(defun my/refactor-drop-stale-suggestion (&rest _)
+  (when (and (boundp 'refactor--suggestion-overlay)
+             (overlay-buffer refactor--suggestion-overlay))
+    (delete-overlay refactor--suggestion-overlay)))
+(advice-add 'refactor :before #'my/refactor-drop-stale-suggestion)
