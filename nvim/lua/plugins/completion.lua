@@ -2,19 +2,16 @@
 -- preselect 'prompt, preview-current nil, cycle t, count 16).
 local PAGE = 16
 
--- C-n / C-p khi chưa có popup: gợi ý từ trong buffer (giống +corfu/dabbrev-or-next)
-local function buffer_words(cmp)
-	return cmp.show({ providers = { "buffer" } })
-end
-
 require("blink.cmp").setup({
 	keymap = {
 		preset = "none",
+		-- C-SPC / C-n: hiện autocompletion (terminal gửi C-SPC thành <C-@>)
 		["<C-Space>"] = { "show" },
+		["<C-@>"] = { "show" },
 		["<Tab>"] = { "select_next", "snippet_forward", "fallback" },
 		["<S-Tab>"] = { "select_prev", "snippet_backward", "fallback" },
-		["<C-n>"] = { "select_next", buffer_words },
-		["<C-p>"] = { "select_prev", buffer_words },
+		["<C-n>"] = { "select_next", "show" },
+		["<C-p>"] = { "select_prev", "fallback" },
 		["<C-j>"] = { "select_next", "fallback" },
 		["<C-k>"] = { "select_prev", "fallback" },
 		["<C-d>"] = {

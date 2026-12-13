@@ -61,8 +61,37 @@
 ;; Message lỗi/cảnh báo hiện ở cuối mọi dòng có lỗi (giống virtual_text bên nvim)
 (use-package! flyover
   :hook (flycheck-mode . flyover-mode)
+  :init
+  (setq flyover-base-height 1.0)              ; chữ cùng cỡ với code
   :config
   (setq flyover-checkers '(flycheck)
         flyover-levels '(error warning info)
         flyover-show-at-eol t
-        flyover-show-virtual-line nil))
+        flyover-show-virtual-line nil
+        flyover-show-icon nil                 ; không có ô icon
+        flyover-border-style 'none            ; không viền
+        flyover-text-tint nil)                ; giữ đúng màu error/warning
+  ;; Chỉ hiện chữ, bỏ nền
+  (defadvice! my/flyover-no-background-a (colors)
+    :filter-return #'flyover--get-face-colors
+    (cons (car colors) 'unspecified)))
+
+;; C-n / C-SPC trong insert mode: popup đang mở thì chọn tiếp, chưa mở thì hiện autocompletion
+(defun my/corfu-next-or-complete (&optional arg)
+  (interactive "p")
+  (if corfu--candidates
+      (corfu-next arg)
+    (completion-at-point)))
+(map! :after corfu
+      :map corfu-mode-map
+      :i "C-n"   #'my/corfu-next-or-complete
+      :i "C-SPC" #'completion-at-point)
+
+;; Đóng frame cuối cùng thì tắt luôn daemon (lần sau `emacs` tự khởi động lại)
+(defun my/kill-daemon-when-last-frame-closed (_frame)
+  (when (and (daemonp)
+             (not (cl-some (lambda (f) (frame-parameter f 'client)) (frame-list))))
+    (run-at-time 0 nil (lambda ()
+                         (save-some-buffers t)
+                         (kill-emacs)))))
+(add-hook 'after-delete-frame-functions #'my/kill-daemon-when-last-frame-closed)

@@ -1,7 +1,6 @@
 local Snacks = require("snacks")
 local MapUtils = require("utils.remap_mapping")
 
-
 Snacks.setup({
     indent = { enabled = true },
     scroll = { enabled = false },
