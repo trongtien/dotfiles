@@ -14,6 +14,47 @@ neogit.setup({
 	integrations = { codediff = true, snacks = true },
 	diff_viewer = "codediff",
 	status = { recent_commit_count = 15 }, -- magit-log-section-commit-count
+	-- Phím giống magit + evil-collection trong Doom
+	mappings = {
+		popup = {
+			["p"] = "PushPopup", -- p push (Neogit mặc định là pull)
+			["P"] = false,
+			["F"] = "PullPopup", -- F pull
+			["O"] = "ResetPopup", -- O reset
+			["X"] = false,
+			["_"] = "RevertPopup", -- _ revert
+			["v"] = false,
+			["%"] = "WorktreePopup", -- % / * worktree
+			["*"] = "WorktreePopup",
+			["w"] = false,
+		},
+		status = {
+			["X"] = "Untrack", -- X untrack
+			["K"] = false,
+			["|"] = "Command", -- | git command
+			["Q"] = false,
+			["gr"] = "RefreshBuffer", -- gr refresh
+			["<c-r>"] = false,
+			["yr"] = "ShowRefs", -- yr show refs
+			["ys"] = "YankSelected", -- ys copy section value
+			["y"] = false,
+			["Y"] = false,
+			["<c-j>"] = "NextSection", -- C-j / C-k / ] / [ di chuyển section
+			["<c-k>"] = "PreviousSection",
+			["]"] = "NextSection",
+			["["] = "PreviousSection",
+			["]c"] = false,
+			["[c"] = false,
+			["z1"] = "Depth1", -- z1..z4 thay cho 1..4
+			["z2"] = "Depth2",
+			["z3"] = "Depth3",
+			["z4"] = "Depth4",
+			["1"] = false,
+			["2"] = false,
+			["3"] = false,
+			["4"] = false,
+		},
+	},
 })
 
 conflict.setup({ default_mappings = false })
