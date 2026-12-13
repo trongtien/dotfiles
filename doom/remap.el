@@ -2,7 +2,7 @@
       "w w" #'save-buffer
       "f" #'format
       "q" #'quit-window
-)
+      )
 
 
 (map! :n "s j" #'evil-window-down
@@ -20,7 +20,7 @@
 ;;; Config replace text in file
 (defun my/ex-substitute--quote (str)
   "Escape STR cho regex kiểu vim (Doom bật `evil-ex-search-vim-style-regexp')."
-  (replace-regexp-i
+  (replace-regexp-in-string "[][\\\\/.*^$~]" "\\\\\\&" str))
 
 (defun my/ex-substitute (flags)
   (let* ((visual (evil-visual-state-p))

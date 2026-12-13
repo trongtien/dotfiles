@@ -12,6 +12,7 @@
 (load! "search-file")
 (load! "git")
 (load! "remap")
+(load! "quickfix")
 
 ;;; Mở Emacs ở chế độ toàn màn hình (cả frame đầu và frame mới từ emacsclient)
 (add-to-list 'default-frame-alist '(fullscreen . maximized))
