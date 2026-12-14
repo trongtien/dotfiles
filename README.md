@@ -12,7 +12,12 @@ Install config ubuntu: Bash, Git, Tmux, Neovim, Doom Emacs, Zed.
 | `nvim/`                   | Neovim (lazy.nvim, LSP, treesitter, oil, snacks)              | `~/.config/nvim`    |
 | `emacs/`                  | Doom Emacs core                                               | `~/.config/emacs`   |
 | `doom/`                   | Config riêng Doom: `init.el`, `config.el`, `packages.el`      | `~/.config/doom`    |
-| `zed/`                    | Cấu hình Zed                                                  | `~/.config/zed`     |
+| `zed/settings.json`       | Cấu hình Zed (TS, Angular, Java/jdtls)                        | `~/.config/zed/settings.json` |
+| `zed/tasks.json`          | Task Zed: tạo khung Java, chạy file Java, Maven, Gradle       | `~/.config/zed/tasks.json` |
+| `zed/keymap.json`         | Phím tắt Zed (`ctrl-alt-n …` tạo khung file Java)             | `~/.config/zed/keymap.json` |
+| `scripts/java-new`        | Điền `package` + class/interface/enum/record cho file `.java` | (Zed task, hoặc thêm vào PATH) |
+| `eclipse/plugin_customization.ini` | Preference mặc định Eclipse (Java 21, format, save actions) | `-pluginCustomization` trong `eclipse.ini` |
+| `pgadmin/compose.yaml`    | pgAdmin 4 chạy bằng Docker ở cổng 5050                        | —                   |
 | `package.json`            | Dev deps cho LSP: `typescript`, `@angular/language-server`    | —                   |
 
 ## Package đã cài trên máy
@@ -53,7 +58,9 @@ Trên Ubuntu `fd` là `fdfind` và `bat` là `batcat`; bashrc đã có alias `fd
 | Rust        | 1.100            | `~/.cargo/bin`           | `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \| sh` |
 | uv (Python) | 0.13             | `~/.local/bin/uv`        | `curl -LsSf https://astral.sh/uv/install.sh \| sh` |
 | lazygit     | —                | `/usr/local/bin/lazygit` | Tải release từ https://github.com/jesseduffield/lazygit/releases |
-| jdtls       | —                | `~/.local/bin/jdtls`     | LSP Java, dùng trong `nvim/lua/ftplugin/java.lua` |
+| jdtls       | 1.65             | `~/.local/bin/jdtls`     | LSP Java (bản này cần Java 25 để chạy) |
+| jdtls (Zed) | 1.61.0           | `~/.local/share/jdtls-1.61.0` | Bản mới nhất chạy được trên JDK 21, Zed dùng bản này. Tải `https://download.eclipse.org/jdtls/milestones/1.61.0/` |
+| Eclipse     | 2026-12 (Java)   | `~/.local/opt/eclipse`   | Xem mục Eclipse bên dưới |
 
 Phiên bản đi kèm từ apt: Emacs 29.3, tmux 3.4, Node 18, Python 3.12, OpenJDK 21, .NET 8, clangd 18.
 
@@ -98,6 +105,41 @@ fc-cache -fv
 fc-list | grep -i "nerd"
 ```
 
+### Eclipse (Java)
+
+```bash
+mkdir -p ~/.local/opt && cd /tmp
+REL=2026-12
+wget https://download.eclipse.org/technology/epp/downloads/release/$REL/R/eclipse-java-$REL-R-linux-gtk-x86_64.tar.gz
+tar -xzf eclipse-java-$REL-R-linux-gtk-x86_64.tar.gz -C ~/.local/opt
+ln -sfn ~/.local/opt/eclipse/eclipse ~/.local/bin/eclipse
+```
+
+Sửa `~/.local/opt/eclipse/eclipse.ini`, ngay trước dòng `-vmargs`:
+
+```
+-vm
+/usr/lib/jvm/java-21-openjdk-amd64/bin
+-pluginCustomization
+/home/kelvin/Developer/dotfiles/eclipse/plugin_customization.ini
+```
+
+`-vm` cho Eclipse chạy bằng OpenJDK 21 của máy (thay JRE đi kèm) nên JDK 21 thành Installed JRE mặc định. Shortcut menu: `~/.local/share/applications/eclipse.desktop`.
+
+Zed dùng extension `java` (tự cài qua `auto_install_extensions`), chạy jdtls 1.61.0 ở `~/.local/share/jdtls-1.61.0` bằng JDK 21, không tự tải JDK. Từ jdtls 1.62 trở đi cần Java 25 nên không dùng được với JDK 21.
+
+Autocomplete trong Zed: gợi ý hiện ngay khi gõ; `ctrl-space` hoặc `ctrl-n` để mở thủ công, `ctrl-n`/`ctrl-p` để đi xuống/lên trong menu (vì vậy `ctrl-n` trong editor không còn là New File). Lỗi/cảnh báo hiện ngay cuối dòng (`diagnostics.inline`).
+
+Tạo file Java mới trong Zed (giống IDE): tạo file rỗng `Name.java` trong project panel, mở nó rồi bấm `ctrl-alt-n` + `c` class, `i` interface, `e` enum, `r` record, `a` abstract class, `m` class có `main`, `t` JUnit test. `package` lấy theo đường dẫn (sau `src/main/java`, `src/test/java` hoặc `src/`). Script không ghi đè file đã có code.
+
+### pgAdmin 4 (Docker)
+
+```bash
+cd ~/Developer/dotfiles/pgadmin && docker compose up -d
+```
+
+Mở http://localhost:5050 (desktop mode, không cần đăng nhập, chỉ nghe trên 127.0.0.1). Container tự chạy lại khi bật máy (`restart: unless-stopped`), dữ liệu (server đã lưu) nằm trong volume `pgadmin-data`. Kết nối Postgres trên máy host: Host `host.docker.internal`, port `5432`.
+
 ## Link config
 
 ```bash
@@ -122,8 +164,12 @@ ln -sfn $DOT/emacs ~/.config/emacs
 ln -sfn $DOT/doom  ~/.config/doom
 ~/.config/emacs/bin/doom sync
 
-# Zed
-ln -sfn $DOT/zed ~/.config/zed
+# Zed (link từng file, để themes/ và state của Zed nằm ngoài repo)
+mkdir -p ~/.config/zed
+ln -sfn $DOT/zed/settings.json ~/.config/zed/settings.json
+ln -sfn $DOT/zed/tasks.json    ~/.config/zed/tasks.json
+ln -sfn $DOT/zed/keymap.json   ~/.config/zed/keymap.json
+chmod +x $DOT/scripts/java-new
 
 source ~/.bashrc
 ```

@@ -1,0 +1,32 @@
+// Zed keymap — symlink: ~/.config/zed/keymap.json -> ~/Developer/dotfiles/zed/keymap.json
+[
+  {
+    // Mở gợi ý thủ công trong mọi file
+    "context": "Editor && mode == full",
+    "bindings": {
+      "ctrl-space": "editor::ShowCompletions",
+      "ctrl-n": "editor::ShowCompletions"
+    }
+  },
+  {
+    // Khi menu gợi ý đang mở: ctrl-n / ctrl-p để đi xuống / lên
+    "context": "Editor && showing_completions",
+    "bindings": {
+      "ctrl-n": "editor::ContextMenuNext",
+      "ctrl-p": "editor::ContextMenuPrevious"
+    }
+  },
+  {
+    // Trong file .java rỗng: ctrl-alt-n rồi bấm phím loại để điền package + khung code
+    "context": "Editor && extension == java",
+    "bindings": {
+      "ctrl-alt-n c": ["task::Spawn", { "task_name": "java: new class" }],
+      "ctrl-alt-n i": ["task::Spawn", { "task_name": "java: new interface" }],
+      "ctrl-alt-n e": ["task::Spawn", { "task_name": "java: new enum" }],
+      "ctrl-alt-n r": ["task::Spawn", { "task_name": "java: new record" }],
+      "ctrl-alt-n a": ["task::Spawn", { "task_name": "java: new abstract class" }],
+      "ctrl-alt-n m": ["task::Spawn", { "task_name": "java: new main class" }],
+      "ctrl-alt-n t": ["task::Spawn", { "task_name": "java: new JUnit test" }]
+    }
+  }
+]

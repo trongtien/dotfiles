@@ -1,0 +1,98 @@
+// Zed tasks — symlink: ~/.config/zed/tasks.json -> ~/Developer/dotfiles/zed/tasks.json
+// Chạy bằng: ctrl-shift-p -> "task: spawn"
+[
+  // Điền khung package + type vào file .java đang mở (rỗng). Xem scripts/java-new
+  {
+    "label": "java: new class",
+    "command": "$HOME/Developer/dotfiles/scripts/java-new",
+    "args": ["$ZED_FILE", "class"],
+    "reveal": "never",
+    "hide": "on_success",
+    "allow_concurrent_runs": true
+  },
+  {
+    "label": "java: new interface",
+    "command": "$HOME/Developer/dotfiles/scripts/java-new",
+    "args": ["$ZED_FILE", "interface"],
+    "reveal": "never",
+    "hide": "on_success",
+    "allow_concurrent_runs": true
+  },
+  {
+    "label": "java: new enum",
+    "command": "$HOME/Developer/dotfiles/scripts/java-new",
+    "args": ["$ZED_FILE", "enum"],
+    "reveal": "never",
+    "hide": "on_success",
+    "allow_concurrent_runs": true
+  },
+  {
+    "label": "java: new record",
+    "command": "$HOME/Developer/dotfiles/scripts/java-new",
+    "args": ["$ZED_FILE", "record"],
+    "reveal": "never",
+    "hide": "on_success",
+    "allow_concurrent_runs": true
+  },
+  {
+    "label": "java: new abstract class",
+    "command": "$HOME/Developer/dotfiles/scripts/java-new",
+    "args": ["$ZED_FILE", "abstract"],
+    "reveal": "never",
+    "hide": "on_success",
+    "allow_concurrent_runs": true
+  },
+  {
+    "label": "java: new main class",
+    "command": "$HOME/Developer/dotfiles/scripts/java-new",
+    "args": ["$ZED_FILE", "main"],
+    "reveal": "never",
+    "hide": "on_success",
+    "allow_concurrent_runs": true
+  },
+  {
+    "label": "java: new JUnit test",
+    "command": "$HOME/Developer/dotfiles/scripts/java-new",
+    "args": ["$ZED_FILE", "test"],
+    "reveal": "never",
+    "hide": "on_success",
+    "allow_concurrent_runs": true
+  },
+  {
+    "label": "java: run current file",
+    "command": "java \"$ZED_FILE\"",
+    "use_new_terminal": false,
+    "reveal": "always",
+    "tags": ["java-main"]
+  },
+  {
+    "label": "maven: compile",
+    "command": "./mvnw compile || mvn compile",
+    "cwd": "$ZED_WORKTREE_ROOT"
+  },
+  {
+    "label": "maven: test",
+    "command": "./mvnw test || mvn test",
+    "cwd": "$ZED_WORKTREE_ROOT"
+  },
+  {
+    "label": "maven: spring-boot:run",
+    "command": "./mvnw spring-boot:run || mvn spring-boot:run",
+    "cwd": "$ZED_WORKTREE_ROOT"
+  },
+  {
+    "label": "gradle: build",
+    "command": "./gradlew build",
+    "cwd": "$ZED_WORKTREE_ROOT"
+  },
+  {
+    "label": "gradle: test",
+    "command": "./gradlew test",
+    "cwd": "$ZED_WORKTREE_ROOT"
+  },
+  {
+    "label": "gradle: run",
+    "command": "./gradlew run",
+    "cwd": "$ZED_WORKTREE_ROOT"
+  }
+]

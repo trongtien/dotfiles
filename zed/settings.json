@@ -1,0 +1,186 @@
+// Zed settings — symlink: ~/.config/zed/settings.json -> ~/Developer/dotfiles/zed/settings.json
+// Docs: https://zed.dev/docs/configuring-zed
+{
+  // ─── UI ─────────────────────────────────────────────────────────
+  "icon_theme": "Zed (Default)",
+  "cli_default_open_behavior": "existing_window",
+  "vim_mode": false,
+  "ui_font_size": 16,
+  "buffer_font_size": 15,
+  "theme": {
+    "mode": "dark",
+    "light": "Ayu Light",
+    "dark": "Ayu Dark"
+  },
+
+  // ─── Autocomplete ───────────────────────────────────────────────
+  // Hiện gợi ý ngay khi gõ; ctrl-space / ctrl-n để mở thủ công (xem keymap.json).
+  "show_completions_on_input": true,
+  "show_completion_documentation": true,
+  "auto_signature_help": true,
+  "show_signature_help_after_edits": true,
+
+  // ─── Diagnostics: hiện lỗi/cảnh báo ngay cuối dòng ───────────────
+  "diagnostics": {
+    "include_warnings": true,
+    "inline": {
+      "enabled": true,
+      "update_debounce_ms": 150,
+      "padding": 4,
+      "min_column": 0,
+      "max_severity": "warning"
+    }
+  },
+
+  // ─── Agent ──────────────────────────────────────────────────────
+  "agent_servers": {
+    "claude-acp": {
+      "type": "registry"
+    }
+  },
+
+  // ─── Extensions ─────────────────────────────────────────────────
+  "auto_install_extensions": {
+    "java": true
+  },
+
+  // ─── Languages ──────────────────────────────────────────────────
+  "languages": {
+    "TypeScript": {
+      "language_servers": ["vtsls", "..."],
+      "tab_size": 2,
+      "hard_tabs": false,
+      "formatter": "prettier",
+      "format_on_save": "on"
+    },
+    "TSX": {
+      "language_servers": ["vtsls", "..."],
+      "tab_size": 2,
+      "formatter": "prettier"
+    },
+    "HTML": {
+      "language_servers": ["angular", "..."],
+      "formatter": "prettier"
+    },
+    "Java": {
+      "language_servers": ["jdtls", "..."],
+      "tab_size": 4,
+      "hard_tabs": false,
+      "formatter": "language_server",
+      "format_on_save": "on",
+      "code_actions_on_format": {
+        "source.organizeImports": true
+      },
+      "show_completions_on_input": true,
+      "completions": {
+        "lsp": true,
+        "lsp_fetch_timeout_ms": 0,
+        "lsp_insert_mode": "replace_suffix",
+        "words": "fallback"
+      }
+    }
+  },
+
+  // ─── LSP options ────────────────────────────────────────────────
+  "lsp": {
+    "vtsls": {
+      "initialization_options": {
+        "preferences": {
+          "includeInlayParameterNameHints": "all",
+          "includeInlayFunctionLikeReturnTypeHints": true,
+          "includeInlayVariableTypeHints": true
+        }
+      }
+    },
+    "angular": {
+      "initialization_options": {
+        "max_ts_server_memory": 8192
+      }
+    },
+    "prettier": {
+      "settings": {
+        "prettier.requireConfig": true
+      }
+    },
+
+    // Java: chỉ dùng OpenJDK 21 của máy (cả chạy jdtls lẫn compile project).
+    // jdtls 1.61.0 là bản mới nhất chạy được trên Java 21 (từ 1.62 cần Java 25).
+    "jdtls": {
+      "settings": {
+        "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
+        "jdtls_launcher": "/home/kelvin/.local/share/jdtls-1.61.0/bin/jdtls",
+        "jdk_auto_download": false,
+        "check_updates": "once",
+        "lombok_support": true,
+        "min_memory": "1G",
+        "max_memory": "4G"
+      },
+      "initialization_options": {
+        "settings": {
+          "java": {
+            "configuration": {
+              "updateBuildConfiguration": "automatic",
+              "runtimes": [
+                {
+                  "name": "JavaSE-21",
+                  "path": "/usr/lib/jvm/java-21-openjdk-amd64",
+                  "default": true
+                }
+              ]
+            },
+            "import": {
+              "gradle": {
+                "java": { "home": "/usr/lib/jvm/java-21-openjdk-amd64" }
+              }
+            },
+            "format": { "enabled": true },
+            "saveActions": { "organizeImports": true },
+            "inlayHints": {
+              "parameterNames": { "enabled": "all" }
+            },
+            "signatureHelp": { "enabled": true, "description": { "enabled": true } },
+            "contentProvider": { "preferred": "fernflower" },
+            "completion": {
+              "enabled": true,
+              "maxResults": 100,
+              "matchCase": "off",
+              "guessMethodArguments": "insertBestGuessedArguments",
+              "postfix": { "enabled": true },
+              "importOrder": ["java", "javax", "jakarta", "org", "com", ""],
+              "filteredTypes": [
+                "com.sun.*",
+                "sun.*",
+                "jdk.*",
+                "java.awt.*",
+                "org.graalvm.*",
+                "io.micrometer.shaded.*"
+              ],
+              "favoriteStaticMembers": [
+                "org.junit.jupiter.api.Assertions.*",
+                "org.junit.Assert.*",
+                "org.mockito.Mockito.*",
+                "org.assertj.core.api.Assertions.*"
+              ]
+            },
+            "references": { "includeDecompiledSources": true },
+            "implementationsCodeLens": { "enabled": true },
+            "referencesCodeLens": { "enabled": true }
+          }
+        }
+      }
+    }
+  },
+
+  // ─── Prettier (formatter) ───────────────────────────────────────
+  "prettier": {
+    "allowed": true,
+    "prettier_command": "npx prettier"
+  },
+
+  // ─── Inlay hints ────────────────────────────────────────────────
+  "inlay_hints": {
+    "enabled": true,
+    "show_type_hints": true,
+    "show_parameter_hints": true
+  }
+}
