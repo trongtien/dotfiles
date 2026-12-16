@@ -1,4 +1,13 @@
 local icons = require("plugins.icon")
+local p = require("rose-pine.palette")
+
+local function section(mode_color)
+	return {
+		a = { fg = mode_color, bg = "NONE", gui = "bold" },
+		b = { fg = p.subtle, bg = "NONE" },
+		c = { fg = p.text, bg = "NONE" },
+	}
+end
 
 require("tiny-cmdline").setup({
 	position = {
@@ -8,12 +17,20 @@ require("tiny-cmdline").setup({
 
 require("lualine").setup({
 	options = {
-		theme = require("plugins.theme").lualine,
+		theme = {
+			normal = section(p.rose),
+			insert = section(p.foam),
+			visual = section(p.iris),
+			replace = section(p.pine),
+			command = section(p.love),
+			inactive = section(p.muted),
+		},
 		section_separators = "",
 		component_separators = "",
 		globalstatus = true,
 		disabled_filetypes = { statusline = { "dashboard", "alpha", "ministarter", "snacks_dashboard" } },
 		refresh = {
+			refresh_time = 33,
 			events = {
 				"WinEnter",
 				"BufEnter",
@@ -37,15 +54,7 @@ require("lualine").setup({
 
 		lualine_c = {
 			{ "filetype", icon_only = true, separator = "", padding = { left = 1, right = 0 } },
-			{
-					length = 0,
-					relative = "cwd",
-					modified_hl = "MatchParen",
-					directory_hl = "",
-					filename_hl = "Bold",
-					modified_sign = "",
-					readonly_icon = " 󰌾 ",
-			},
+			{ "filename", path = 1, symbols = { modified = "[+]", readonly = "󰌾" } },
 		},
 		lualine_x = {
 			{
@@ -84,5 +93,3 @@ require("lualine").setup({
 		},
 	},
 })
-
-

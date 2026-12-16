@@ -4,21 +4,25 @@ vim.cmd("set softtabstop=4")
 vim.cmd("set shiftwidth=4")
 vim.g.mapleader = " "
 vim.cmd("set number")
--- vim.cmd("set relativenumber")
+vim.cmd("set relativenumber")
 vim.cmd("set cursorline")
+vim.opt.cursorlineopt = "number"
+vim.opt.guicursor = ""
+vim.opt.signcolumn = "yes"
+vim.opt.scrolloff = 8
 vim.api.nvim_set_option("clipboard", "unnamed")
-vim.opt.hlsearch = true
+vim.opt.hlsearch = false
 vim.opt.incsearch = true
 -- move selected lines
 vim.keymap.set("v", "J", ":m '>+1<CR>gv=gv")
 vim.keymap.set("v", "K", ":m '<-2<CR>gv=gv")
 -- paste over highlight word
 vim.keymap.set("x", "<leader>p", '"_dP')
-vim.opt.colorcolumn = "94"
+vim.opt.colorcolumn = "80"
 vim.opt.clipboard = "unnamedplus"
 -- wrap text
 -- vim.opt.swapfile = false
-vim.opt.wrap = true
+vim.opt.wrap = false
 vim.opt.linebreak = true
 -- vim.opt.breakindent = true
 -- vim.opt.showbreak = "↳\\"

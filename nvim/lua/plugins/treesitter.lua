@@ -40,31 +40,39 @@ local ensure_installed = {
 	"yaml",
 }
 
-ts.install(ensure_installed)
-        local function start(buf)
-            if pcall(vim.treesitter.start, buf) then
-                vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
-            end
-        end
+-- cài parser còn thiếu, sau khi đã vẽ màn hình
+require("utils.later")(function()
+	ts.install(ensure_installed)
+end)
 
-        vim.api.nvim_create_autocmd("FileType", {
-            callback = function(args)
-                local lang = vim.treesitter.language.get_lang(args.match)
-                if not lang then
-                    return
-                end
-                -- auto install
-                if
-                    not vim.list_contains(ts.get_installed(), lang)
-                    and vim.list_contains(ts.get_available(), lang)
-                then
-                    ts.install(lang):await(vim.schedule_wrap(function()
-                        if vim.api.nvim_buf_is_valid(args.buf) then
-                            start(args.buf)
-                        end
-                    end))
-                    return
-                end
-                start(args.buf)
-            end,
-        })
+local function start(buf)
+	local ok = pcall(vim.treesitter.start, buf)
+	if ok then
+		vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+	end
+	return ok
+end
+
+local unavailable = {} -- filetype không có parser (picker, oil, thông báo...), khỏi dò lại mỗi lần mở
+
+vim.api.nvim_create_autocmd("FileType", {
+	callback = function(args)
+		local lang = vim.treesitter.language.get_lang(args.match)
+		-- parser đã có thì bật luôn, không phải quét thư mục parser
+		if not lang or unavailable[lang] or start(args.buf) then
+			return
+		end
+		if not vim.list_contains(ts.get_available(), lang) then
+			unavailable[lang] = true
+			return
+		end
+		-- auto install
+		if not vim.list_contains(ts.get_installed(), lang) then
+			ts.install(lang):await(vim.schedule_wrap(function()
+				if vim.api.nvim_buf_is_valid(args.buf) then
+					start(args.buf)
+				end
+			end))
+		end
+	end,
+})

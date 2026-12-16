@@ -10,7 +10,7 @@ Install config ubuntu: Bash, Git, Tmux, Neovim, Zed.
 | `gitignore_global`        | Gitignore toàn máy (`target/`, file Eclipse/jdtls tự sinh)    | `~/.config/git/ignore` |
 | `tmux/tmux.conf`          | Prefix `C-a`, di chuyển pane kiểu vim                         | `~/.tmux.conf`      |
 | `scripts/tmux-sessionizer`| Chọn project trong `~/Developer` bằng fzf rồi mở session tmux | (thêm vào PATH)     |
-| `nvim/`                   | Neovim (lazy.nvim, LSP, treesitter, oil, snacks)              | `~/.config/nvim`    |
+| `nvim/`                   | Neovim (vim.pack, LSP, treesitter, oil, snacks), UI kiểu ThePrimeagen (rose-pine-moon) | `~/.config/nvim`    |
 | `zed/settings.json`       | Cấu hình Zed (TS, Angular, Java/jdtls)                        | `~/.config/zed/settings.json` |
 | `zed/tasks.json`          | Task Zed: tạo khung Java, chạy file Java, Maven, Gradle       | `~/.config/zed/tasks.json` |
 | `zed/keymap.json`         | Phím tắt Zed (`ctrl-alt-n …` tạo khung file Java)             | `~/.config/zed/keymap.json` |
@@ -61,7 +61,7 @@ Trên Ubuntu `fd` là `fdfind` và `bat` là `batcat`; bashrc đã có alias `fd
 | lazygit     | —                | `/usr/local/bin/lazygit` | Tải release từ https://github.com/jesseduffield/lazygit/releases |
 | lazydocker  | 0.25.2           | `~/go/bin/lazydocker`    | `go install github.com/jesseduffield/lazydocker@latest` (cần Go), mở trong Neovim bằng `<leader>d` |
 | jdtls       | 1.65             | `~/.local/bin/jdtls`     | LSP Java (bản này cần Java 25 để chạy) |
-| jdtls (Zed) | 1.61.0           | `~/.local/share/jdtls-1.61.0` | Bản mới nhất chạy được trên JDK 21, Zed dùng bản này. Tải `https://download.eclipse.org/jdtls/milestones/1.61.0/` |
+| jdtls (Zed, Neovim) | 1.61.0           | `~/.local/share/jdtls-1.61.0` | Bản mới nhất chạy được trên JDK 21, Zed và Neovim dùng bản này. Tải `https://download.eclipse.org/jdtls/milestones/1.61.0/` |
 | Eclipse     | 2026-12 (Java)   | `~/.local/opt/eclipse`   | Xem mục Eclipse bên dưới |
 
 Phiên bản đi kèm từ apt: tmux 3.4, Node 18, Python 3.12, OpenJDK 21, .NET 8, clangd 18.

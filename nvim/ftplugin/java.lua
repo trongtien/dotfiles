@@ -1,4 +1,6 @@
 local home = os.getenv("HOME")
+-- jdtls 1.61.0: bản mới nhất chạy được trên Java 21, dùng chung với Zed (cách tải: xem README)
+local jdtls_path = home .. "/.local/share/jdtls-1.61.0"
 local workspace_path = home .. "/.local/share/nvim/jdtls-workspace/"
 local project_name = vim.fn.fnamemodify(vim.fn.getcwd(), ":p:h:t")
 local workspace_dir = workspace_path .. project_name
@@ -19,6 +21,19 @@ elseif vim.fn.has("win32") == 1 then
     os_config = "config_win"
 end
 
+-- jdtls không kèm lombok: lấy bản Zed đã tải, không có thì lấy trong ~/.m2
+local function find_lombok()
+    for _, pattern in ipairs({
+        home .. "/.local/share/zed/extensions/work/java/lombok/lombok-*[0-9].jar",
+        home .. "/.m2/repository/org/projectlombok/lombok/*/lombok-*[0-9].jar",
+    }) do
+        local jars = vim.fn.glob(pattern, true, true)
+        if #jars > 0 then
+            return jars[#jars]
+        end
+    end
+end
+
 local config = {
     cmd = {
         "java",
@@ -33,12 +48,15 @@ local config = {
         "java.base/java.util=ALL-UNNAMED",
         "--add-opens",
         "java.base/java.lang=ALL-UNNAMED",
-        "-javaagent:" .. home .. "/.local/share/nvim/mason/packages/jdtls/lombok.jar",
+        -- config gốc chỉ đọc (Zed cũng dùng), nvim ghi cache vào thư mục riêng
+        "-Dosgi.checkConfiguration=true",
+        "-Dosgi.sharedConfiguration.area=" .. jdtls_path .. "/" .. os_config,
+        "-Dosgi.sharedConfiguration.area.readOnly=true",
+        "-Dosgi.configuration.cascaded=true",
         "-jar",
-        -- vim.fn.glob(home .. "/.local/share/nvim/mason/packages/jdtls/plugins/org.eclipse.equinox.launcher_*.jar"),
-        vim.fn.glob(home .. "/.local/share/nvim/mason/packages/jdtls/plugins/org.eclipse.equinox.launcher_*.jar"),
+        vim.fn.glob(jdtls_path .. "/plugins/org.eclipse.equinox.launcher_*.jar"),
         "-configuration",
-        home .. "/.local/share/nvim/mason/packages/jdtls/" .. os_config,
+        vim.fn.stdpath("cache") .. "/jdtls-config",
         "-data",
         workspace_dir,
     },
@@ -95,6 +113,10 @@ local config = {
         bundles = {},
     },
 }
+local lombok = find_lombok()
+if lombok then
+    table.insert(config.cmd, 2, "-javaagent:" .. lombok)
+end
 -- jdtls imports the project during initialize, before `settings` are pushed;
 -- pass them here too so e.g. the gradle wrapper checksums apply on first import
 config.init_options.settings = config.settings

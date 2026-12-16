@@ -18,7 +18,6 @@ vim.lsp.enable({
 	"tailwindcss",
 	"glsl_analyzer",
 	"rust_analyzer",
-	-- theo init.el của Doom
 	"clangd",
 	"csharp_ls",
 	"gopls",
@@ -52,7 +51,6 @@ require("mason-tool-installer").setup({
 		"vtsls",
 		"copilot-language-server",
 		"rust-analyzer",
-		"jdtls",
 		"csharp-language-server",
 		"gopls",
 		"pyright",
@@ -61,4 +59,5 @@ require("mason-tool-installer").setup({
 	},
 	auto_update = false,
 	run_on_start = true,
+	start_delay = 3000, -- không tranh CPU lúc đang mở file
 })

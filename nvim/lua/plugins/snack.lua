@@ -1,8 +1,13 @@
 local Snacks = require("snacks")
 local MapUtils = require("utils.remap_mapping")
 
+-- tắt mọi animation của snacks (mỗi lần di chuyển con trỏ phải vẽ lại gấp ~5 lần số dòng)
+vim.g.snacks_animate = false
+
 Snacks.setup({
-    indent = { enabled = true },
+    -- file > 1.5MB hoặc bị minify: tắt treesitter/LSP/fold để không treo
+    bigfile = { enabled = true },
+    indent = { enabled = false },
     scroll = { enabled = false },
     icons = {
         ui = {
@@ -11,8 +16,7 @@ Snacks.setup({
     },
     picker = {
         enabled = true,
-        -- giống vertico: dải ngang dưới đáy, ô nhập ở trên, 17 dòng kết quả, preview trong cửa sổ chính
-        layout = { preset = "vertico" },
+        layout = { preset = "telescope" },
         win = {
             input = {
                 keys = {
@@ -24,7 +28,6 @@ Snacks.setup({
         sources = {
             files = { hidden = true },
             grep = { hidden = true },
-            buffers = { layout = { preset = "vertico_preview" } }, -- consult-buffer preview luôn
             select = { layout = { preset = "vertico" } },
             -- giống treemacs: rộng 32, có git status, tự theo file, tự refresh
             explorer = {
@@ -65,12 +68,11 @@ Snacks.setup({
             }
             return {
                 vertico = { preview = "main", hidden = { "preview" }, layout = layout },
-                vertico_preview = { preview = "main", layout = layout },
             }
         end)()
     },
     notifier = { enabled = true },
-    statuscolumn = { enabled = true },
+    statuscolumn = { enabled = false },
     words = { enabled = true },
     lazygit = {
         enabled = true,

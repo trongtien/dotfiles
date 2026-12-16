@@ -4,7 +4,7 @@ end
 
 vim.pack.add({
 	-- UI
-	{ src = gh("Mofiqul/dracula.nvim") },
+	{ src = gh("rose-pine/neovim"), name = "rose-pine" },
 	{ src = gh("folke/snacks.nvim") },
 	{ src = gh("folke/trouble.nvim") },
 	{ src = gh("nvim-lualine/lualine.nvim") },
