@@ -1,0 +1,17 @@
+# Redis Insight (web) — http://localhost:5540
+#   cd ~/Developer/dotfiles/redisinsight && docker compose up -d
+# Chỉ mở trên 127.0.0.1. Dùng network của host: kết nối Redis bằng Host = 127.0.0.1, Port = 6379.
+services:
+  redisinsight:
+    image: redis/redisinsight:latest
+    container_name: redisinsight
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      RI_APP_HOST: 127.0.0.1
+      RI_APP_PORT: 5540
+    volumes:
+      - redisinsight-data:/data
+
+volumes:
+  redisinsight-data:

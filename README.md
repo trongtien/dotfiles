@@ -1,5 +1,5 @@
 # dotfiles
-Install config ubuntu: Bash, Git, Tmux, Neovim, Doom Emacs, Zed.
+Install config ubuntu: Bash, Git, Tmux, Neovim, Zed.
 
 ## Cấu trúc
 
@@ -11,8 +11,6 @@ Install config ubuntu: Bash, Git, Tmux, Neovim, Doom Emacs, Zed.
 | `tmux/tmux.conf`          | Prefix `C-a`, di chuyển pane kiểu vim                         | `~/.tmux.conf`      |
 | `scripts/tmux-sessionizer`| Chọn project trong `~/Developer` bằng fzf rồi mở session tmux | (thêm vào PATH)     |
 | `nvim/`                   | Neovim (lazy.nvim, LSP, treesitter, oil, snacks)              | `~/.config/nvim`    |
-| `emacs/`                  | Doom Emacs core                                               | `~/.config/emacs`   |
-| `doom/`                   | Config riêng Doom: `init.el`, `config.el`, `packages.el`      | `~/.config/doom`    |
 | `zed/settings.json`       | Cấu hình Zed (TS, Angular, Java/jdtls)                        | `~/.config/zed/settings.json` |
 | `zed/tasks.json`          | Task Zed: tạo khung Java, chạy file Java, Maven, Gradle       | `~/.config/zed/tasks.json` |
 | `zed/keymap.json`         | Phím tắt Zed (`ctrl-alt-n …` tạo khung file Java)             | `~/.config/zed/keymap.json` |
@@ -21,6 +19,7 @@ Install config ubuntu: Bash, Git, Tmux, Neovim, Doom Emacs, Zed.
 | `scripts/java-new`        | Điền `package` + class/interface/enum/record cho file `.java` | (Zed task, hoặc thêm vào PATH) |
 | `eclipse/plugin_customization.ini` | Preference mặc định Eclipse (Java 21, format, save actions) | `-pluginCustomization` trong `eclipse.ini` |
 | `pgadmin/compose.yaml`    | pgAdmin 4 chạy bằng Docker ở cổng 5050                        | —                   |
+| `redisinsight/compose.yaml` | Redis Insight chạy bằng Docker ở cổng 5540                  | —                   |
 | `package.json`            | Dev deps cho LSP: `typescript`, `@angular/language-server`    | —                   |
 
 ## Package đã cài trên máy
@@ -34,7 +33,6 @@ sudo apt install -y \
   git curl wget unzip tree jq htop btop \
   tmux fzf ripgrep fd-find bat \
   xclip wl-clipboard fontconfig rofi \
-  emacs \
   python3 python3-pip python3-venv \
   nodejs npm \
   clangd openjdk-21-jdk-headless dotnet-sdk-8.0 \
@@ -61,11 +59,12 @@ Trên Ubuntu `fd` là `fdfind` và `bat` là `batcat`; bashrc đã có alias `fd
 | Rust        | 1.100            | `~/.cargo/bin`           | `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \| sh` |
 | uv (Python) | 0.13             | `~/.local/bin/uv`        | `curl -LsSf https://astral.sh/uv/install.sh \| sh` |
 | lazygit     | —                | `/usr/local/bin/lazygit` | Tải release từ https://github.com/jesseduffield/lazygit/releases |
+| lazydocker  | 0.25.2           | `~/go/bin/lazydocker`    | `go install github.com/jesseduffield/lazydocker@latest` (cần Go), mở trong Neovim bằng `<leader>d` |
 | jdtls       | 1.65             | `~/.local/bin/jdtls`     | LSP Java (bản này cần Java 25 để chạy) |
 | jdtls (Zed) | 1.61.0           | `~/.local/share/jdtls-1.61.0` | Bản mới nhất chạy được trên JDK 21, Zed dùng bản này. Tải `https://download.eclipse.org/jdtls/milestones/1.61.0/` |
 | Eclipse     | 2026-12 (Java)   | `~/.local/opt/eclipse`   | Xem mục Eclipse bên dưới |
 
-Phiên bản đi kèm từ apt: Emacs 29.3, tmux 3.4, Node 18, Python 3.12, OpenJDK 21, .NET 8, clangd 18.
+Phiên bản đi kèm từ apt: tmux 3.4, Node 18, Python 3.12, OpenJDK 21, .NET 8, clangd 18.
 
 > `bash/bashrc` source `~/.local/bin/env` (uv) và `~/.cargo/env` (rustup). Cần cài uv và Rust trước khi link bashrc, nếu không mỗi lần mở shell sẽ báo lỗi.
 
@@ -145,6 +144,14 @@ cd ~/Developer/dotfiles/pgadmin && docker compose up -d
 
 Mở http://localhost:5050 (desktop mode, không cần đăng nhập, chỉ nghe trên 127.0.0.1). Container tự chạy lại khi bật máy (`restart: unless-stopped`), dữ liệu (server đã lưu) nằm trong volume `pgadmin-data`. pgAdmin dùng network của host (`network_mode: host`), nên kết nối Postgres trên máy (cài trực tiếp hoặc container publish cổng ra 127.0.0.1): Host `127.0.0.1`, port `5432`.
 
+### Redis Insight (Docker)
+
+```bash
+cd ~/Developer/dotfiles/redisinsight && docker compose up -d
+```
+
+Mở http://localhost:5540 (chỉ nghe trên 127.0.0.1, không cần đăng nhập). Lần đầu chấp nhận điều khoản rồi thêm kết nối: Host `127.0.0.1`, port `6379`, password của Redis nếu có. Container tự chạy lại khi bật máy, kết nối đã lưu nằm trong volume `redisinsight-data`.
+
 ## Link config
 
 ```bash
@@ -166,11 +173,6 @@ chmod +x $DOT/scripts/tmux-sessionizer
 # Neovim
 ln -sfn $DOT/nvim ~/.config/nvim
 
-# Doom Emacs
-ln -sfn $DOT/emacs ~/.config/emacs
-ln -sfn $DOT/doom  ~/.config/doom
-~/.config/emacs/bin/doom sync
-
 # Zed (link từng file, để themes/ và state của Zed nằm ngoài repo)
 mkdir -p ~/.config/zed
 ln -sfn $DOT/zed/settings.json ~/.config/zed/settings.json
@@ -187,9 +189,6 @@ source ~/.bashrc
 |----------------|------|
 | `ts`           | `tmux-sessionizer`: chọn project rồi mở tmux session |
 | `vim`, `vi`    | `nvim` |
-| `emacs`        | `emacsclient -c -n -a ""` (tự bật daemon nếu chưa chạy) |
-| `emacs-sync`   | `doom sync` |
-| `emacs-reset`  | Tắt rồi bật lại Emacs daemon |
 | `gs`, `gl`, `gc`, `gp` | `git status`, `git log --graph`, `git commit`, `git push` |
 | `reload`       | `source ~/.bashrc` |
 

@@ -27,10 +27,6 @@ alias ..='cd ..'
 alias ...='cd ../..'
 alias zed='"$HOME/.local/bin/zed"'
 
-alias emacs='emacsclient -c -n -a ""'
-alias emacs-sync="~/.config/emacs/bin/doom sync"
-alias emacs-reset="emacsclient -e '(kill-emacs)'; command emacs --daemon"
-
 # Reload shell
 alias reload='source ~/.bashrc'
 

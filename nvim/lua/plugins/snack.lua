@@ -161,6 +161,36 @@ MapUtils.remap_plugin({
 
 })
 
+-- Handle docker
+-- `[[` / `]]` map global ở terminal mode làm trễ phím `[` `]` (đổi tab của lazydocker),
+-- nên map lại riêng trong cửa sổ này để gửi phím đi ngay
+local function send_key(key)
+    return {
+        key,
+        function()
+            return key
+        end,
+        mode = "t",
+        expr = true,
+    }
+end
+
+MapUtils.remap_plugin({
+    {
+        "<leader>d",
+        function()
+            if vim.fn.executable("lazydocker") == 0 then
+                vim.notify("Chưa cài lazydocker (xem README)", vim.log.levels.ERROR)
+                return
+            end
+            Snacks.terminal("lazydocker", {
+                win = { keys = { prev_tab = send_key("["), next_tab = send_key("]") } },
+            })
+        end,
+        desc = "Lazydocker",
+    },
+})
+
 -- Hannlde file
 MapUtils.remap_plugin({
     { "sf", Snacks.picker.files, desc = "Find files" },

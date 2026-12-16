@@ -2,7 +2,11 @@
 // Docs: https://zed.dev/docs/configuring-zed
 {
   // ─── UI ─────────────────────────────────────────────────────────
-  "icon_theme": "Zed (Default)",
+  "icon_theme": {
+    "mode": "light",
+    "light": "Zed (Default)",
+    "dark": "Zed (Default)"
+  },
   "cli_default_open_behavior": "existing_window",
   "vim_mode": false,
   "ui_font_size": 16,
@@ -10,7 +14,7 @@
   "theme": {
     "mode": "dark",
     "light": "Ayu Light",
-    "dark": "Ayu Dark"
+    "dark": "One Dark"
   },
 
   // ─── Autocomplete ───────────────────────────────────────────────
