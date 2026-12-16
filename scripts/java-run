@@ -1,0 +1,108 @@
+#!/usr/bin/env bash
+# java-run — chạy test / main Java từ Zed, tìm build file gần nhất tính từ file đang mở
+# (nên chạy được cả khi project Maven/Gradle nằm trong thư mục con của worktree).
+#
+#   java-run test-method <file> <pkg:outer:class> <method>
+#   java-run test-class  <file> <pkg:outer:class>
+#   java-run test-all    <file>
+#   java-run main        <file> <pkg:outer:class>
+#
+# <pkg:outer:class>: package, outer class (nested class) và class gộp thành 1 tham số, phân cách
+# bằng ":"; package / outer có thể rỗng, vd "com.x::Foo" hoặc ":Outer:Inner". Gộp lại vì Zed chạy
+# task qua `bash -i -c` và làm rơi mất các tham số rỗng ("") -> lệch vị trí tham số.
+# Dùng ":" (không phải "|") vì ":" không có nghĩa đặc biệt trong shell.
+# Zed điền giá trị qua ZED_CUSTOM_java_* (xem zed/tasks.json).
+# Ưu tiên ./mvnw, ./gradlew; nếu không có thì mvn / gradle trên PATH.
+# ./mvnw mà thiếu .mvn/wrapper/maven-wrapper.properties (hay bị sót khi copy project) cũng dùng mvn.
+# Không có build tool: compile bằng javac (chỉ cho main).
+set -euo pipefail
+
+mode=${1:?usage: java-run test-method|test-class|test-all|main <file> [pkg:outer:class] [method]}
+file=${2:?missing file}
+target=${3:-}
+method=${4:-}
+IFS=':' read -r pkg outer cls <<< "$target"
+pkg=${pkg:-} outer=${outer:-} cls=${cls:-}
+# Phòng hờ: chỉ có outer mà không có class -> coi outer là class
+if [ -z "$cls" ] && [ -n "$outer" ]; then cls=$outer outer=""; fi
+c=$cls; [ -n "$outer" ] && c="$outer\$$cls"
+fqcn=${pkg:+$pkg.}$c
+if [ "$mode" != test-all ] && [ -z "$cls" ]; then
+  echo "java-run: thiếu tên class (nhận được: '$target')" >&2
+  exit 2
+fi
+
+export JAVA_HOME=${JAVA_HOME:-/usr/lib/jvm/java-21-openjdk-amd64}
+
+# Tìm thư mục chứa build file gần file nhất; với Maven multi-module thì lấy module gần nhất,
+# chạy từ root (có mvnw) với -pl <module> -am.
+dir=$(cd "$(dirname "$file")" && pwd)
+module="" tool="" root=""
+d=$dir
+while [ "$d" != "/" ]; do
+  if [ -z "$module" ]; then
+    if [ -f "$d/pom.xml" ]; then module=$d tool=maven
+    elif [ -f "$d/build.gradle" ] || [ -f "$d/build.gradle.kts" ]; then module=$d tool=gradle
+    fi
+  fi
+  if [ -n "$tool" ]; then
+    if [ "$tool" = maven ] && [ -x "$d/mvnw" ] && [ -f "$d/pom.xml" ]; then root=$d; fi
+    if [ "$tool" = gradle ] && [ -x "$d/gradlew" ]; then root=$d; fi
+    if [ "$tool" = gradle ] && { [ -f "$d/settings.gradle" ] || [ -f "$d/settings.gradle.kts" ]; }; then root=${root:-$d}; fi
+  fi
+  d=$(dirname "$d")
+done
+
+case "$file" in */src/test/*) scope=test ;; *) scope=runtime ;; esac
+
+start=$(date +%s)
+orig_pwd=$PWD
+report_dir=$(dirname "$0")
+# Test: chạy build rồi in kết quả từng test case (java-test-report). Main: exec thẳng.
+run() {
+  echo "+ (cd $PWD) $*"
+  if [ "${mode#test-}" = "$mode" ]; then exec "$@"; fi
+  set +e; "$@"; status=$?; set -e
+  python3 -I "$report_dir/java-test-report" "$PWD" "$start" "$orig_pwd" || true
+  exit $status
+}
+
+case "$tool" in
+  maven)
+    root=${root:-$module}
+    cd "$root"
+    mvn=(mvn)
+    if [ -x ./mvnw ]; then
+      if [ -f .mvn/wrapper/maven-wrapper.properties ]; then mvn=(./mvnw)
+      else echo "java-run: $PWD thiếu .mvn/wrapper/maven-wrapper.properties -> dùng mvn của máy" >&2; fi
+    fi
+    pl=()
+    [ "$module" != "$root" ] && pl=(-pl "${module#$root/}" -am -Dsurefire.failIfNoSpecifiedTests=false)
+    case "$mode" in
+      test-method) run "${mvn[@]}" test "${pl[@]}" -Dtest="$fqcn#$method" ;;
+      test-class)  run "${mvn[@]}" test "${pl[@]}" -Dtest="$fqcn" ;;
+      test-all)    run "${mvn[@]}" test "${pl[@]}" ;;
+      main)
+        goal=compile; [ "$scope" = test ] && goal=test-compile
+        run "${mvn[@]}" "${pl[@]}" $goal exec:exec -Dexec.executable=java \
+          "-Dexec.args=-classpath %classpath $fqcn" -Dexec.classpathScope=$scope -Dexec.longClasspath=true ;;
+    esac ;;
+  gradle)
+    root=${root:-$module}
+    cd "$root"
+    if [ -x ./gradlew ]; then gradle=(./gradlew); else gradle=(gradle); fi
+    p=""; [ "$module" != "$root" ] && p=":$(echo "${module#$root/}" | tr / :)"
+    case "$mode" in
+      test-method) run "${gradle[@]}" "$p:test" --tests "$fqcn.$method" ;;
+      test-class)  run "${gradle[@]}" "$p:test" --tests "$fqcn" ;;
+      test-all)    run "${gradle[@]}" "$p:test" ;;
+      main)        run "${gradle[@]}" "$p:run" -PmainClass="$fqcn" ;;
+    esac ;;
+  *)
+    if [ "$mode" != main ]; then echo "java-run: không tìm thấy pom.xml / build.gradle từ $dir" >&2; exit 1; fi
+    # Không có build tool: javac toàn bộ source cùng thư mục gốc package rồi chạy
+    src=$dir; [ -n "$pkg" ] && for _ in $(echo "$pkg" | tr . ' '); do src=$(dirname "$src"); done
+    out=$(mktemp -d)
+    find "$src" -name '*.java' -print0 | xargs -0 javac -d "$out"
+    run java -cp "$out" "$fqcn" ;;
+esac

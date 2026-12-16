@@ -133,7 +133,12 @@
                 "java": { "home": "/usr/lib/jvm/java-21-openjdk-amd64" }
               }
             },
-            "format": { "enabled": true },
+            "format": {
+              "enabled": true,
+              // Dùng eclipse-formatter.xml ở gốc project nếu có (đường dẫn tương đối tính từ gốc project).
+              // Project không có file này thì jdtls dùng formatter mặc định của Eclipse.
+              "settings": { "url": "eclipse-formatter.xml" }
+            },
             "saveActions": { "organizeImports": true },
             "inlayHints": {
               "parameterNames": { "enabled": "all" }
@@ -159,6 +164,11 @@
                 "org.junit.jupiter.api.Assertions.*",
                 "org.junit.Assert.*",
                 "org.mockito.Mockito.*",
+                "org.mockito.ArgumentMatchers.*",
+                "org.mockito.BDDMockito.*",
+                "org.hamcrest.Matchers.*",
+                "org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*",
+                "org.springframework.test.web.servlet.result.MockMvcResultMatchers.*",
                 "org.assertj.core.api.Assertions.*"
               ]
             },

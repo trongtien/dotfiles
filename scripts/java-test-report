@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""java-test-report — in kết quả từng test case từ JUnit XML (Maven surefire / Gradle).
+
+    java-test-report <search-root> <start-epoch> [display-base]
+
+Đọc target/surefire-reports/TEST-*.xml và build/test-results/**/TEST-*.xml dưới <search-root>
+được ghi sau <start-epoch> (tức là của lần chạy vừa xong), rồi in theo từng class:
+tên test, PASS/FAIL/ERROR/SKIP, thời gian, file:dòng (Ctrl+click được trong terminal Zed),
+và với test lỗi: exception + message + dòng gây lỗi trong code project.
+"""
+import os
+import re
+import sys
+import xml.etree.ElementTree as ET
+
+root, start = sys.argv[1], float(sys.argv[2])
+base = sys.argv[3] if len(sys.argv) > 3 else os.getcwd()
+def show(p):
+    """Đường dẫn tương đối theo thư mục terminal (worktree Zed) nếu nằm bên trong nó."""
+    if p and p.startswith(base.rstrip("/") + "/"):
+        return os.path.relpath(p, base)
+    return p
+color = sys.stdout.isatty() or os.environ.get("ZED_TERM") or os.environ.get("TERM_PROGRAM") == "zed"
+def c(code, s): return f"\033[{code}m{s}\033[0m" if color else s
+GREEN, RED, YELLOW, DIM, BOLD, CYAN = "32", "31", "33", "2", "1", "36"
+
+reports = []
+for dirpath, dirnames, filenames in os.walk(root):
+    dirnames[:] = [d for d in dirnames if d not in (".git", "node_modules", ".idea", "src")]
+    if not (dirpath.endswith(os.path.join("target", "surefire-reports")) or "test-results" in dirpath):
+        continue
+    for f in filenames:
+        p = os.path.join(dirpath, f)
+        if f.startswith("TEST-") and f.endswith(".xml") and os.path.getmtime(p) >= start - 1:
+            reports.append(p)
+
+if not reports:
+    print(c(YELLOW, "java-test-report: không thấy file kết quả test của lần chạy này"))
+    sys.exit(0)
+
+def module_dir(report):
+    d = os.path.dirname(report)
+    while d != "/" and not any(os.path.exists(os.path.join(d, b)) for b in ("pom.xml", "build.gradle", "build.gradle.kts")):
+        d = os.path.dirname(d)
+    return d
+
+def find_source(module, cls):
+    rel = cls.split("$")[0].replace(".", "/") + ".java"
+    for sub in ("src/test/java", "src/main/java", "src/integrationTest/java", "src"):
+        p = os.path.join(module, sub, rel)
+        if os.path.exists(p):
+            return p
+    return None
+
+def method_line(path, method):
+    if not path:
+        return None
+    base = re.sub(r"[\(\[].*$", "", method)  # bỏ "(...)" / "[1]" của test có tham số
+    pat = re.compile(r"\b" + re.escape(base) + r"\s*\(")
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        for i, line in enumerate(fh, 1):
+            if pat.search(line) and not line.strip().startswith(("//", "*")):
+                return i
+    return None
+
+FRAME = re.compile(r"at ([\w$.]+)\.([\w$<>]+)\(([\w$]+\.java):(\d+)\)")
+
+def project_frames(module, trace, limit=3):
+    """Các dòng stacktrace nằm trong source của project (bỏ qua JDK/thư viện)."""
+    out = []
+    for m in FRAME.finditer(trace or ""):
+        cls, meth, _, line = m.groups()
+        src = find_source(module, cls)
+        if src:
+            loc = f"{show(src)}:{line}"
+            if loc not in [o[1] for o in out]:
+                out.append((f"{cls.split('.')[-1]}.{meth}", loc))
+        if len(out) >= limit:
+            break
+    return out
+
+total = {"pass": 0, "fail": 0, "error": 0, "skip": 0}
+print()
+print(c(BOLD, "─" * 22 + " Test results " + "─" * 22))
+for report in sorted(reports):
+    module = module_dir(report)
+    try:
+        suite = ET.parse(report).getroot()
+    except ET.ParseError:
+        continue
+    cases = suite.findall("testcase")
+    if not cases:
+        continue
+    suite_name = suite.get("name", "")
+    src = find_source(module, suite_name)
+    print()
+    print(c(BOLD + ";" + CYAN, suite_name.split(".")[-1]) + c(DIM, f"  {show(src) or suite_name}"))
+    width = max(len(tc.get("name", "")) for tc in cases)
+    cases.sort(key=lambda tc: method_line(find_source(module, tc.get("classname") or suite_name) or src, tc.get("name", "")) or 1 << 30)
+    for tc in cases:
+        name = tc.get("name", "")
+        t = float(tc.get("time") or 0)
+        cls = tc.get("classname") or suite_name
+        csrc = find_source(module, cls) or src
+        line = method_line(csrc, name)
+        where = f"{show(csrc)}:{line}" if csrc and line else show(csrc or "")
+        failure, error, skipped = tc.find("failure"), tc.find("error"), tc.find("skipped")
+        if failure is not None:
+            status, col, key, node = "✘ FAIL ", RED, "fail", failure
+        elif error is not None:
+            status, col, key, node = "✘ ERROR", RED, "error", error
+        elif skipped is not None:
+            status, col, key, node = "○ SKIP ", YELLOW, "skip", skipped
+        else:
+            status, col, key, node = "✔ PASS ", GREEN, "pass", None
+        total[key] += 1
+        print(f"  {c(col, status)} {name.ljust(width)}  {c(DIM, f'{t:6.3f}s')}  {c(DIM, where)}")
+        if node is not None and key != "skip":
+            etype = (node.get("type") or "").split(".")[-1]
+            msg = (node.get("message") or "").strip().splitlines()
+            head = f"{etype}: {msg[0]}" if msg else etype
+            print(f"      {c(RED, head)}")
+            for extra in msg[1:6]:
+                print(f"      {c(RED, extra)}")
+            for fn, loc in project_frames(module, node.text):
+                print(f"        at {fn}  {c(DIM, loc)}")
+        elif node is not None and node.get("message"):
+            print(f"      {c(YELLOW, node.get('message'))}")
+
+n = sum(total.values())
+bad = total["fail"] + total["error"]
+summary = (f"Total {n}: {total['pass']} passed, {total['fail']} failed, "
+           f"{total['error']} errors, {total['skip']} skipped")
+print()
+print(c(BOLD + ";" + (RED if bad else GREEN), summary))

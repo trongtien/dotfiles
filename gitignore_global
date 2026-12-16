@@ -1,0 +1,13 @@
+# Gitignore toàn máy — symlink: ~/.config/git/ignore -> ~/Developer/dotfiles/gitignore_global
+# Áp dụng cho mọi repo, kể cả repo không có .gitignore. File đã được git theo dõi thì không bị ảnh hưởng.
+# Không thêm bin/ ở đây: nhiều repo để script thật trong bin/.
+
+# Java: build output (Maven)
+target/
+*.class
+
+# Java: file do Eclipse / jdtls tự sinh
+.classpath
+.project
+.factorypath
+.settings/

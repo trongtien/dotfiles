@@ -7,6 +7,7 @@ Install config ubuntu: Bash, Git, Tmux, Neovim, Doom Emacs, Zed.
 |---------------------------|---------------------------------------------------------------|---------------------|
 | `bash/bashrc`             | Alias, PATH (bun, go, dotnet, cargo, uv)                      | `~/.bashrc`         |
 | `gitconfig`               | Cấu hình git (pull rebase, delta, gpg sign, alias)            | `~/.gitconfig`      |
+| `gitignore_global`        | Gitignore toàn máy (`target/`, file Eclipse/jdtls tự sinh)    | `~/.config/git/ignore` |
 | `tmux/tmux.conf`          | Prefix `C-a`, di chuyển pane kiểu vim                         | `~/.tmux.conf`      |
 | `scripts/tmux-sessionizer`| Chọn project trong `~/Developer` bằng fzf rồi mở session tmux | (thêm vào PATH)     |
 | `nvim/`                   | Neovim (lazy.nvim, LSP, treesitter, oil, snacks)              | `~/.config/nvim`    |
@@ -15,6 +16,8 @@ Install config ubuntu: Bash, Git, Tmux, Neovim, Doom Emacs, Zed.
 | `zed/settings.json`       | Cấu hình Zed (TS, Angular, Java/jdtls)                        | `~/.config/zed/settings.json` |
 | `zed/tasks.json`          | Task Zed: tạo khung Java, chạy file Java, Maven, Gradle       | `~/.config/zed/tasks.json` |
 | `zed/keymap.json`         | Phím tắt Zed (`ctrl-alt-n …` tạo khung file Java)             | `~/.config/zed/keymap.json` |
+| `scripts/java-run`        | Chạy test method/class/all hoặc main, tìm `pom.xml`/`build.gradle` gần file nhất | Zed task (nút ▶) |
+| `scripts/java-test-report`| In kết quả từng test case (PASS/FAIL/ERROR/SKIP, `file:dòng`, exception) sau khi chạy test | gọi từ `java-run` |
 | `scripts/java-new`        | Điền `package` + class/interface/enum/record cho file `.java` | (Zed task, hoặc thêm vào PATH) |
 | `eclipse/plugin_customization.ini` | Preference mặc định Eclipse (Java 21, format, save actions) | `-pluginCustomization` trong `eclipse.ini` |
 | `pgadmin/compose.yaml`    | pgAdmin 4 chạy bằng Docker ở cổng 5050                        | —                   |
@@ -130,6 +133,8 @@ Zed dùng extension `java` (tự cài qua `auto_install_extensions`), chạy jdt
 
 Autocomplete trong Zed: gợi ý hiện ngay khi gõ; `ctrl-space` hoặc `ctrl-n` để mở thủ công, `ctrl-n`/`ctrl-p` để đi xuống/lên trong menu (vì vậy `ctrl-n` trong editor không còn là New File). Lỗi/cảnh báo hiện ngay cuối dòng (`diagnostics.inline`).
 
+Chạy test trong Zed: bấm nút ▶ ở lề trái cạnh `@Test` method / test class / `main` rồi chọn task `java-run: …` (hoặc `ctrl-shift-p` → `task: spawn`). `scripts/java-run` tìm `pom.xml`/`build.gradle` gần file đang mở, dùng `./mvnw`/`./gradlew` nếu có (`mvnw` thiếu `.mvn/` thì dùng `mvn` của máy), nên chạy được cả khi project Maven nằm trong thư mục con của thư mục đang mở. Task mặc định của extension java chỉ tìm build file ở gốc worktree. Chạy xong, `java-test-report` in bảng kết quả từng test case (tên, PASS/FAIL/ERROR/SKIP, thời gian, `file:dòng` Ctrl+click được; test lỗi in exception + message + dòng gây lỗi trong code), đọc từ `target/surefire-reports` / `build/test-results`, không cần sửa `pom.xml`.
+
 Tạo file Java mới trong Zed (giống IDE): tạo file rỗng `Name.java` trong project panel, mở nó rồi bấm `ctrl-alt-n` + `c` class, `i` interface, `e` enum, `r` record, `a` abstract class, `m` class có `main`, `t` JUnit test. `package` lấy theo đường dẫn (sau `src/main/java`, `src/test/java` hoặc `src/`). Script không ghi đè file đã có code.
 
 ### pgAdmin 4 (Docker)
@@ -138,7 +143,7 @@ Tạo file Java mới trong Zed (giống IDE): tạo file rỗng `Name.java` tro
 cd ~/Developer/dotfiles/pgadmin && docker compose up -d
 ```
 
-Mở http://localhost:5050 (desktop mode, không cần đăng nhập, chỉ nghe trên 127.0.0.1). Container tự chạy lại khi bật máy (`restart: unless-stopped`), dữ liệu (server đã lưu) nằm trong volume `pgadmin-data`. Kết nối Postgres trên máy host: Host `host.docker.internal`, port `5432`.
+Mở http://localhost:5050 (desktop mode, không cần đăng nhập, chỉ nghe trên 127.0.0.1). Container tự chạy lại khi bật máy (`restart: unless-stopped`), dữ liệu (server đã lưu) nằm trong volume `pgadmin-data`. pgAdmin dùng network của host (`network_mode: host`), nên kết nối Postgres trên máy (cài trực tiếp hoặc container publish cổng ra 127.0.0.1): Host `127.0.0.1`, port `5432`.
 
 ## Link config
 
@@ -151,6 +156,8 @@ ln -sfn $DOT/bash/bashrc ~/.bashrc
 
 # Git
 ln -sfn $DOT/gitconfig ~/.gitconfig
+mkdir -p ~/.config/git
+ln -sfn $DOT/gitignore_global ~/.config/git/ignore
 
 # Tmux
 ln -sfn $DOT/tmux/tmux.conf ~/.tmux.conf
