@@ -28,6 +28,7 @@ require("lualine").setup({
 		section_separators = "",
 		component_separators = "",
 		globalstatus = true,
+		ignore_focus = { "snacks_picker_list", "snacks_picker_input" },
 		disabled_filetypes = { statusline = { "dashboard", "alpha", "ministarter", "snacks_dashboard" } },
 		refresh = {
 			refresh_time = 33,

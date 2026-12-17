@@ -1,12 +1,9 @@
 local Snacks = require("snacks")
 local MapUtils = require("utils.remap_mapping")
-
--- tắt mọi animation của snacks (mỗi lần di chuyển con trỏ phải vẽ lại gấp ~5 lần số dòng)
 vim.g.snacks_animate = false
 
 Snacks.setup({
-    -- file > 1.5MB hoặc bị minify: tắt treesitter/LSP/fold để không treo
-    bigfile = { enabled = true },
+    bigfile = { enabled = true }, -- ignore lsp tresitter file big
     indent = { enabled = false },
     scroll = { enabled = false },
     icons = {
@@ -29,23 +26,15 @@ Snacks.setup({
             files = { hidden = true },
             grep = { hidden = true },
             select = { layout = { preset = "vertico" } },
-            -- giống treemacs: rộng 32, có git status, tự theo file, tự refresh
             explorer = {
-                hidden = true,
-                layout = { layout = { width = 32, min_width = 32 } },
-                win = { list = { keys = { ["A"] = "explorer_add_dir", ["R"] = "explorer_update" } } },
-                actions = {
-                    explorer_add_dir = function(picker)
-                        Snacks.input({ prompt = "Thư mục mới" }, function(name)
-                            if not name or vim.trim(name) == "" then
-                                return
-                            end
-                            local path = vim.fs.normalize(picker:dir() .. "/" .. name)
-                            vim.fn.mkdir(path, "p")
-                            require("snacks.explorer.tree"):open(path)
-                            require("snacks.explorer.actions").update(picker, { target = path, refresh = true })
-                        end)
-                    end,
+                layout = {
+                    hidden = { "input" },
+                    auto_hide = { "input" },
+                    layout = { width = 30, min_width = 30 },
+                },
+                icons = {
+                    files = { dir = "▸ ", dir_open = "▾ ", file = "  " },
+                    tree = { vertical = "  ", middle = "  ", last = "  " },
                 },
             },
         },
@@ -129,6 +118,7 @@ MapUtils.remap_plugin({
         desc = "Signature Help",
         mode = "i",
     },
+    { "<leader>ek", vim.diagnostic.open_float, desc = "Show line diagnostics" },
     {
         "<c-j>",
         function()
@@ -155,13 +145,6 @@ MapUtils.remap_plugin({
     { "<leader>cR", Snacks.rename.rename_file, desc = "Rename File" }
 })
 
-
--- Hannlde git config
-MapUtils.remap_plugin({
-
-
-
-})
 
 -- Handle docker
 -- `[[` / `]]` map global ở terminal mode làm trễ phím `[` `]` (đổi tab của lazydocker),
