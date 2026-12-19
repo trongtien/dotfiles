@@ -1,5 +1,4 @@
 local home = os.getenv("HOME")
--- jdtls 1.61.0: bản mới nhất chạy được trên Java 21, dùng chung với Zed (cách tải: xem README)
 local jdtls_path = home .. "/.local/share/jdtls-1.61.0"
 local workspace_path = home .. "/.local/share/nvim/jdtls-workspace/"
 local project_name = vim.fn.fnamemodify(vim.fn.getcwd(), ":p:h:t")
@@ -60,6 +59,8 @@ local config = {
         "-data",
         workspace_dir,
     },
+    -- jdtls không đi qua vim.lsp.config("*") nên phải truyền capabilities của blink.cmp ở đây
+    capabilities = require("blink.cmp").get_lsp_capabilities(),
     root_dir = require("jdtls.setup").find_root({
         ".git",
         "mvnw",
