@@ -12,6 +12,8 @@ return {
 
       require("oil").setup {
         columns = { "icon" },
+        -- đưa vào thùng rác thay vì xóa vĩnh viễn (g\ để xem thùng rác)
+        delete_to_trash = true,
         keymaps = {
           ["<C-h>"] = false,
           ["<C-l>"] = false,

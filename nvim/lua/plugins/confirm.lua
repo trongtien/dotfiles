@@ -19,6 +19,10 @@ return {
 				html = prettier,
 				yaml = prettier,
 				markdown = prettier,
+				odin = { "odinfmt" },
+			},
+			formatters = {
+				odinfmt = { command = "odinfmt", args = { "-stdin" }, stdin = true },
 			},
 			default_format_opts = { lsp_format = "fallback" },
 		})

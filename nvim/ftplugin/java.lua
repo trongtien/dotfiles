@@ -1,8 +1,28 @@
+-- Buffer không phải file thật (preview, chưa có tên, fugitive://...) thì không khởi động jdtls: vim.fs.root
+-- sẽ lấy cwd làm gốc, và ở ~/Developer nó sinh jdtls thứ hai báo lỗi cũ đè lên project.
+local bufname = vim.api.nvim_buf_get_name(0)
+if vim.bo.buftype ~= "" or bufname == "" or bufname:find("^%a[%w+.-]*://") then
+    return
+end
+
 local home = os.getenv("HOME")
 local jdtls_path = home .. "/.local/share/jdtls-1.61.0"
 local workspace_path = home .. "/.local/share/nvim/jdtls-workspace/"
-local project_name = vim.fn.fnamemodify(vim.fn.getcwd(), ":p:h:t")
-local workspace_dir = workspace_path .. project_name
+
+-- Gốc là cả build (thư mục có mvnw/gradlew), không phải pom.xml gần nhất. Lấy pom.xml gần
+-- nhất thì mỗi module (app, service-identity...) sinh một jdtls riêng, dùng chung một workspace.
+local root_dir = vim.fs.root(0, { { "mvnw", "gradlew", "settings.gradle", "settings.gradle.kts" } })
+if not root_dir then
+    root_dir = vim.fs.root(0, { { "pom.xml", "build.gradle", "build.gradle.kts" } })
+    -- không có wrapper: leo lên pom.xml ngoài cùng (pom cha của các module)
+    while root_dir and vim.uv.fs_stat(vim.fs.joinpath(vim.fs.dirname(root_dir), "pom.xml")) do
+        root_dir = vim.fs.dirname(root_dir)
+    end
+end
+-- không lùi về .git: ~/Developer là một repo chứa nhiều project, jdtls sẽ import tất cả
+root_dir = root_dir or vim.fn.expand("%:p:h")
+-- workspace theo gốc project, không theo cwd của nvim
+local workspace_dir = workspace_path .. vim.fs.basename(root_dir)
 
 local status, jdtls = pcall(require, "jdtls")
 if not status then
@@ -61,14 +81,7 @@ local config = {
     },
     -- jdtls không đi qua vim.lsp.config("*") nên phải truyền capabilities của blink.cmp ở đây
     capabilities = require("blink.cmp").get_lsp_capabilities(),
-    root_dir = require("jdtls.setup").find_root({
-        ".git",
-        "mvnw",
-        "gradlew",
-        "pom.xml",
-        "build.gradle",
-        "settings.gradle",
-    }),
+    root_dir = root_dir,
 
     settings = {
         java = {

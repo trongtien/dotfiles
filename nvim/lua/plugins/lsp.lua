@@ -9,6 +9,7 @@ local servers = {
 	"oxlint",
 	"gopls",
 	"zls",
+    "ols"
 }
 
 return {
